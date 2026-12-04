@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grandezas Escalares e Vetoriais — Simulador</title>
+<style>
+  :root{--bg:#0f1724;--panel:#162133;--line:#26344c;--txt:#e6edf7;--muted:#93a3bb;--accent:#ffd166;
+        --az:#58c4dd;--vd:#83c167;--lj:#f4a261;--vm:#fc6255}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1350px;margin:0 auto}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  .wrap{max-width:1350px;margin:0 auto;padding:10px 24px 32px;display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0c1320;touch-action:none}
+  #cv{cursor:grab}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .vinfo{background:#0c1320;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px}
+  .vinfo h3{margin:0 0 4px;font-size:16px}
+  .vinfo div{display:flex;justify-content:space-between;gap:8px}
+  .vinfo span:first-child{color:var(--muted)}
+  .cmp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;background:#0c1320}
+  .pill.sim{border-color:var(--vd);color:var(--vd)} .pill.nao{border-color:var(--vm);color:var(--vm)}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer;min-height:40px}
+  button:hover{background:#2b3d5c}
+  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+  .q{margin:10px 0}
+  .q .lbl{font-size:15px;margin-bottom:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{min-width:44px;font-weight:700}
+  .chip.on{background:var(--accent);color:#1a1a1a;border-color:var(--accent)}
+  .chip.ok{border-color:var(--vd);box-shadow:0 0 0 2px var(--vd) inset}
+  .chip.bad{border-color:var(--vm);box-shadow:0 0 0 2px var(--vm) inset}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:8px;background:#0c1320;border:1px solid var(--line);min-height:44px;font-size:15px}
+  .fb b.ok{color:var(--vd)} .fb b.bad{color:var(--vm)}
+  .card-g{font-size:26px;font-weight:700;text-align:center;margin:14px 0 6px;min-height:40px}
+  .duo{display:flex;gap:10px}
+  .duo button{flex:1;font-size:17px;font-weight:600}
+  #b-esc{border-color:var(--az)} #b-vet{border-color:var(--lj)}
+  .placar{color:var(--muted);font-size:14px;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+  video{width:100%;border-radius:8px;display:block}
+  footer{max-width:1350px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Grandezas Escalares e Vetoriais</h1>
+  <span class="tag">Matemática Instrumental · direção, sentido e intensidade</span>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Compare dois vetores</h2>
+    <p class="hint">Arraste a ponta (ou a origem) de cada vetor na malha. Cada quadradinho vale 1 unidade.</p>
+    <canvas id="cv" width="820" height="520" aria-label="Malha com dois vetores arrastáveis"></canvas>
+    <div class="info">
+      <div class="vinfo" id="info-a"></div>
+      <div class="vinfo" id="info-b"></div>
+    </div>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <section class="card">
+    <h2>Jogo: escalar ou vetorial?</h2>
+    <p class="hint">Dica: pergunte "na vertical ou na horizontal? pra direita ou pra esquerda?". Se fizer sentido, é vetorial.</p>
+    <div class="card-g" id="gr"></div>
+    <div class="duo"><button id="b-esc">Escalar</button><button id="b-vet">Vetorial</button></div>
+    <div class="fb" id="fbg">Escolha uma opção.</div>
+    <div class="placar"><span id="pl">Acertos: 0 de 0</span><button id="prox" style="min-height:34px;padding:4px 12px">Próxima →</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Quadro de vetores</h2>
+    <p class="hint">Selecione as letras e confira. (Exercício no estilo do quadro da aula.)</p>
+    <canvas id="qv" width="820" height="420" aria-label="Quadro com seis vetores de A a F"></canvas>
+    <div id="perguntas"></div>
+    <button class="primary" id="confq">Conferir</button>
+    <button id="limpar">Limpar</button>
+    <div class="fb" id="fbq">Marque as letras em cada item.</div>
+  </section>
+
+  <section class="card">
+    <h2>Animação da aula (Manim/Python)</h2>
+    <video controls preload="metadata" src="../videos/grandezas-escalares-vetoriais.mp4"></video>
+  </section>
+</div>
+<footer>Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const COR = { a: css('--accent'), b: css('--az'), vd: css('--vd'), vm: css('--vm') };
+  const fmt = (v, d = 2) => (+v.toFixed(d)).toString().replace('.', ',');
+
+  // ================= DOIS VETORES =================
+  const cv = $('cv'), ctx = cv.getContext('2d'), S = 40;   // px por unidade
+  const cols = Math.floor(cv.width / S), rows = Math.floor(cv.height / S);
+  const V = {
+    a: { o: [3, 9], p: [7, 6], cor: COR.a, nome: 'A' },
+    b: { o: [11, 4], p: [16, 4], cor: COR.b, nome: 'B' },
+  };
+  let drag = null;
+
+  function arrow(c, x1, y1, x2, y2, cor, w = 5) {
+    const ang = Math.atan2(y2 - y1, x2 - x1), h = 16, L = Math.hypot(x2 - x1, y2 - y1);
+    if (L < 2) { c.fillStyle = cor; c.beginPath(); c.arc(x1, y1, 6, 0, 7); c.fill(); return; }
+    c.strokeStyle = cor; c.lineWidth = w; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2 - h * 0.7 * Math.cos(ang), y2 - h * 0.7 * Math.sin(ang)); c.stroke();
+    c.fillStyle = cor; c.beginPath(); c.moveTo(x2, y2);
+    c.lineTo(x2 - h * Math.cos(ang - 0.4), y2 - h * Math.sin(ang - 0.4)); c.lineTo(x2 - h * Math.cos(ang + 0.4), y2 - h * Math.sin(ang + 0.4)); c.fill();
+  }
+  function grid(c, W, H, s) {
+    c.strokeStyle = '#1c2a40'; c.lineWidth = 1;
+    for (let x = 0; x <= W; x += s) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+    for (let y = 0; y <= H; y += s) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  }
+  const comp = v => [v.p[0] - v.o[0], -(v.p[1] - v.o[1])];   // y para cima
+  function direcao(d) {
+    if (d[0] === 0 && d[1] === 0) return ['—', '—'];
+    if (d[1] === 0) return ['horizontal', d[0] > 0 ? 'para a direita' : 'para a esquerda'];
+    if (d[0] === 0) return ['vertical', d[1] > 0 ? 'para cima' : 'para baixo'];
+    let ang = Math.atan2(Math.abs(d[1]), Math.abs(d[0])) * 180 / Math.PI;
+    const inc = `inclinada, ${fmt(ang, 1)}° com a horizontal`;
+    return [inc, (d[1] > 0 ? 'para cima' : 'para baixo') + ' e ' + (d[0] > 0 ? 'à direita' : 'à esquerda')];
+  }
+  function draw() {
+    const W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H); grid(ctx, W, H, S);
+    for (const k of ['a', 'b']) {
+      const v = V[k], d = comp(v);
+      // reta suporte
+      if (d[0] || d[1]) {
+        const L = Math.hypot(d[0], d[1]), ux = d[0] / L, uy = -d[1] / L;
+        ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = v.cor; ctx.globalAlpha = 0.3; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(v.o[0] * S - ux * 2000, v.o[1] * S - uy * 2000); ctx.lineTo(v.o[0] * S + ux * 2000, v.o[1] * S + uy * 2000); ctx.stroke(); ctx.restore();
+      }
+      arrow(ctx, v.o[0] * S, v.o[1] * S, v.p[0] * S, v.p[1] * S, v.cor, 6);
+      ctx.fillStyle = v.cor; ctx.beginPath(); ctx.arc(v.o[0] * S, v.o[1] * S, 7, 0, 7); ctx.fill();
+      ctx.font = 'italic bold 24px "Cambria Math","Times New Roman",serif';
+      ctx.fillText(v.nome, (v.o[0] + v.p[0]) / 2 * S + 12, (v.o[1] + v.p[1]) / 2 * S - 12);
+      const mod = Math.hypot(d[0], d[1]), [dir, sen] = direcao(d);
+      $('info-' + k).innerHTML = `<h3 style="color:${v.cor}">Vetor ${v.nome}</h3>
+        <div><span>módulo</span><b>|${v.nome}| = ${fmt(mod)} u</b></div>
+        <div><span>direção</span><b>${dir}</b></div>
+        <div><span>sentido</span><b>${sen}</b></div>`;
+    }
+    const da = comp(V.a), db = comp(V.b);
+    const ma = Math.hypot(...da), mb = Math.hypot(...db);
+    const cross = da[0] * db[1] - da[1] * db[0], dot = da[0] * db[0] + da[1] * db[1];
+    const mesmoMod = Math.abs(ma - mb) < 1e-9, mesmaDir = Math.abs(cross) < 1e-9 && ma > 0 && mb > 0, mesmoSen = mesmaDir && dot > 0;
+    const igual = mesmoMod && mesmoSen;
+    const pill = (t, ok) => `<span class="pill ${ok ? 'sim' : 'nao'}">${ok ? '✓' : '✗'} ${t}</span>`;
+    $('cmp').innerHTML = pill('mesmo módulo', mesmoMod) + pill('mesma direção', mesmaDir) + pill('mesmo sentido', mesmoSen) +
+      `<span class="pill ${igual ? 'sim' : ''}">${igual ? 'A e B são vetores iguais!' : 'A ≠ B'}</span>`;
+  }
+  function pt(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width / S, (e.clientY - r.top) * cv.height / r.height / S]; }
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = pt(e); let best = null, bd = 0.6;
+    for (const k of ['a', 'b']) for (const w of ['p', 'o']) { const d = Math.hypot(V[k][w][0] - x, V[k][w][1] - y); if (d < bd) { bd = d; best = [k, w]; } }
+    if (best) { drag = best; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return; const [x, y] = pt(e);
+    V[drag[0]][drag[1]] = [Math.max(0, Math.min(cols, Math.round(x))), Math.max(0, Math.min(rows, Math.round(y)))]; draw();
+  });
+  cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+
+  // ================= QUADRO DE VETORES =================
+  const qv = $('qv'), qc = qv.getContext('2d'), Q = 34;
+  // vetores: [nome, ox, oy, dx, dy] em unidades (dy para cima)
+  const QV = [['A', 1, 2, 5, 0], ['B', 2, 9, 3, 4], ['C', 10, 3, -0, -5], ['D', 17, 2, -3, 0], ['E', 14, 6, 0, -2], ['F', 21, 6, -4, 0]];
+  function drawQ() {
+    const W = qv.width, H = qv.height; qc.clearRect(0, 0, W, H); grid(qc, W, H, Q);
+    QV.forEach(([n, ox, oy, dx, dy]) => {
+      arrow(qc, ox * Q, oy * Q, (ox + dx) * Q, (oy - dy) * Q, '#e6edf7', 4);
+      qc.fillStyle = COR.a; qc.font = 'bold 22px system-ui';
+      qc.fillText(n, (ox + dx / 2) * Q + (dx === 0 ? 10 : -6), (oy - dy / 2) * Q - (dy === 0 ? 10 : 0));
+    });
+  }
+  const PERG = [
+    ['Mesmo módulo (mesmo tamanho):', ['A', 'B', 'C'], 'A, B e C têm módulo 5 (B é a hipotenusa de um triângulo 3, 4, 5).'],
+    ['Mesma direção horizontal:', ['A', 'D', 'F'], 'A, D e F estão na horizontal.'],
+    ['Mesma direção vertical:', ['C', 'E'], 'C e E estão na vertical.'],
+    ['Mesmo sentido (para a esquerda):', ['D', 'F'], 'D e F apontam para a esquerda.'],
+  ];
+  const sel = PERG.map(() => new Set());
+  $('perguntas').innerHTML = PERG.map((p, i) => `<div class="q"><div class="lbl">${p[0]}</div><div class="chips">${QV.map(v => `<button class="chip" data-q="${i}" data-l="${v[0]}">${v[0]}</button>`).join('')}</div></div>`).join('');
+  $('perguntas').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const s = sel[+b.dataset.q], l = b.dataset.l;
+    s.has(l) ? s.delete(l) : s.add(l); b.classList.toggle('on'); b.classList.remove('ok', 'bad');
+  };
+  $('confq').onclick = () => {
+    let certas = 0; const msgs = [];
+    PERG.forEach((p, i) => {
+      const ok = p[1].length === sel[i].size && p[1].every(l => sel[i].has(l));
+      if (ok) certas++; else msgs.push(p[2]);
+      document.querySelectorAll(`.chip[data-q="${i}"]`).forEach(c => { c.classList.remove('ok', 'bad'); if (sel[i].has(c.dataset.l)) c.classList.add(p[1].includes(c.dataset.l) ? 'ok' : 'bad'); });
+    });
+    $('fbq').innerHTML = certas === PERG.length ? '<b class="ok">Tudo certo!</b> Repare que B tem o mesmo módulo de A, mas outra direção: são vetores diferentes.'
+      : `<b class="bad">${certas} de ${PERG.length} itens certos.</b> ` + msgs[0];
+  };
+  $('limpar').onclick = () => { sel.forEach(s => s.clear()); document.querySelectorAll('.chip').forEach(c => c.classList.remove('on', 'ok', 'bad')); $('fbq').textContent = 'Marque as letras em cada item.'; };
+
+  // ================= JOGO =================
+  const G = [
+    ['Temperatura', 'e', '"30 °C para a direita" não faz sentido: basta número e unidade.'],
+    ['Força', 'v', 'Empurrar para a direita ou para a esquerda faz toda diferença.'],
+    ['Massa', 'e', '"5 kg para cima" não faz sentido.'],
+    ['Velocidade', 'v', '80 km/h para o norte é diferente de 80 km/h para o sul.'],
+    ['Tempo', 'e', 'Tempo não tem direção nem sentido.'],
+    ['Aceleração', 'v', 'A aceleração da gravidade aponta para baixo.'],
+    ['Energia', 'e', 'Energia é só número e unidade (J).'],
+    ['Deslocamento', 'v', 'Andar 3 m para a direita não é o mesmo que 3 m para a esquerda.'],
+    ['Volume', 'e', 'Um volume de 2 L não aponta para lugar nenhum.'],
+    ['Campo elétrico', 'v', 'Lembre: todos os campos são vetoriais.'],
+    ['Trabalho', 'e', 'Trabalho é energia transferida: escalar.'],
+    ['Impulso', 'v', 'O impulso tem a direção e o sentido da força.'],
+    ['Densidade', 'e', 'Densidade (kg/m³) não tem direção.'],
+    ['Campo gravitacional', 'v', 'Aponta para o centro da Terra: vetorial.'],
+    ['Potência', 'e', 'Potência (W) é escalar.'],
+    ['Quantidade de movimento', 'v', 'Tem a direção e o sentido da velocidade.'],
+    ['Corrente elétrica', 'e', 'Pegadinha clássica (UEL): a corrente tem sentido, mas é classificada como escalar.'],
+    ['Campo magnético', 'v', 'Todos os campos são vetoriais.'],
+    ['Carga elétrica', 'e', 'Carga é escalar (pode ser positiva ou negativa, mas não aponta).'],
+    ['Pressão', 'e', 'Pressão é escalar (a força é que é vetorial).'],
+  ];
+  let ordem = [], at = 0, ac = 0, tot = 0, resp = false;
+  const emb = () => { ordem = G.map((_, i) => i).sort(() => Math.random() - 0.5); at = 0; };
+  const mostra = () => { if (at >= ordem.length) emb(); $('gr').textContent = G[ordem[at]][0]; $('fbg').textContent = 'Escolha uma opção.'; resp = false; };
+  function responde(t) {
+    if (resp) return; resp = true; tot++;
+    const g = G[ordem[at]], ok = g[1] === t; if (ok) ac++;
+    $('fbg').innerHTML = `<b class="${ok ? 'ok' : 'bad'}">${ok ? 'Isso!' : 'Ops!'}</b> ${g[0]} é <b>${g[1] === 'e' ? 'escalar' : 'vetorial'}</b>. ${g[2]}`;
+    $('pl').textContent = `Acertos: ${ac} de ${tot}`;
+  }
+  $('b-esc').onclick = () => responde('e'); $('b-vet').onclick = () => responde('v');
+  $('prox').onclick = () => { at++; mostra(); };
+
+  draw(); drawQ(); emb(); mostra();
+}
+</script>
+</body>
+</html>

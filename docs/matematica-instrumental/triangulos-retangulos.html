@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triângulos Retângulos — Simulador</title>
+<style>
+  :root{--bg:#0f1724;--panel:#162133;--line:#26344c;--txt:#e6edf7;--muted:#93a3bb;--accent:#ffd166;
+        --az:#58c4dd;--vd:#83c167;--lj:#f4a261;--vm:#fc6255;--rx:#b48ead}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1350px;margin:0 auto}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  .wrap{max-width:1350px;margin:0 auto;padding:10px 24px 32px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0c1320}
+  .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-radius:0}
+  .seg button.on{background:var(--accent);color:#1a1a1a;font-weight:600}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:15px;cursor:pointer;min-height:40px}
+  button:hover{background:#2b3d5c}
+  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  input[type=text]{background:#0c1320;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:16px;width:120px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .ctl label{display:flex;justify-content:space-between;font-size:14px}
+  .ctl output{color:var(--accent)}
+  .razoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;font-family:"Cambria Math","Times New Roman",serif;font-size:18px;text-align:center}
+  .razoes div{background:#0c1320;border:1px solid var(--line);border-radius:8px;padding:6px}
+  .razoes small{display:block;font-family:system-ui,sans-serif;font-size:12px;color:var(--muted)}
+  .fb{margin-top:10px;padding:10px 12px;border-radius:8px;background:#0c1320;border:1px solid var(--line);min-height:44px}
+  .fb b.ok{color:var(--vd)} .fb b.bad{color:var(--vm)}
+  .placar{color:var(--muted);font-size:14px}
+  .res{font-family:"Cambria Math","Times New Roman",serif;font-size:20px;margin-top:8px}
+  .res b{color:var(--accent)}
+  video{width:100%;border-radius:8px;display:block}
+  .full{grid-column:1/-1}
+  footer{max-width:1350px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Triângulos Retângulos Notáveis</h1>
+  <span class="tag">Matemática Instrumental · isósceles 45°, 30°–60° e pitagórico 3/4/5</span>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Explorador</h2>
+    <p class="hint">Escolha o triângulo e o ângulo de referência. "Olho no oposto!": o lado em destaque é o oposto ao ângulo.</p>
+    <div class="row">
+      <div class="seg" id="fam">
+        <button data-f="45" class="on">Isósceles 45°</button><button data-f="3060">30° – 60°</button><button data-f="345">3 / 4 / 5</button>
+      </div>
+    </div>
+    <div class="row">
+      <span style="font-size:14px;color:var(--muted)">Ângulo de referência:</span>
+      <div class="seg" id="ref"></div>
+      <span style="font-size:14px;color:var(--muted);margin-left:auto">Multiplicador</span>
+      <div class="seg" id="mul"><button data-k="1" class="on">×1</button><button data-k="2">×2</button><button data-k="3">×3</button><button data-k="5">×5</button></div>
+    </div>
+    <canvas id="cv" width="760" height="440" aria-label="Triângulo retângulo"></canvas>
+    <div class="razoes" id="razoes"></div>
+  </section>
+
+  <section class="card">
+    <h2>Desafio: descubra x e y</h2>
+    <p class="hint">Pode responder com raiz, por exemplo <b>8√2</b>, <b>8r2</b> ou <b>8*raiz(2)</b>, ou em decimal.</p>
+    <canvas id="dc" width="760" height="360" aria-label="Exercício de triângulo retângulo"></canvas>
+    <div class="row">
+      <label>x = <input type="text" id="rx" autocomplete="off"></label>
+      <label>y = <input type="text" id="ry" autocomplete="off"></label>
+      <button class="primary" id="conf">Conferir</button>
+      <button id="ver">Ver solução</button>
+      <button id="novo">Novo →</button>
+    </div>
+    <div class="fb" id="fb">Descubra os lados que faltam.</div>
+    <div class="placar" id="placar">Acertos: 0 de 0</div>
+  </section>
+
+  <section class="card">
+    <h2>Aplicação: plano inclinado</h2>
+    <p class="hint">O peso se decompõe em Pₓ (ao longo do plano) e Pᵧ (perpendicular). O triângulo de forças é semelhante ao da rampa.</p>
+    <canvas id="pc" width="760" height="380" aria-label="Plano inclinado"></canvas>
+    <div class="ctl"><label for="th">Inclinação θ <output id="o-th"></output></label><input type="range" id="th" min="5" max="70" step="0.01" value="36.87"></div>
+    <div class="ctl" style="margin-top:6px"><label for="m">Massa m <output id="o-m"></output></label><input type="range" id="m" min="1" max="50" step="1" value="10"></div>
+    <div class="row">
+      <button data-t="36.87">sen θ = 0,6 (3/4/5)</button><button data-t="30">30°</button><button data-t="45">45°</button><button data-t="60">60°</button>
+    </div>
+    <div class="res" id="pres"></div>
+  </section>
+
+  <section class="card">
+    <h2>Animação da aula (Manim/Python)</h2>
+    <video controls preload="metadata" src="../videos/triangulos-retangulos.mp4"></video>
+  </section>
+</div>
+<footer>Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const COR = { az: css('--az'), vd: css('--vd'), lj: css('--lj'), vm: css('--vm'), acc: css('--accent'), rx: css('--rx') };
+  const fmt = (v, d = 2) => (+v.toFixed(d)).toString().replace('.', ',');
+
+  // formata k·√r
+  const raiz = (k, r) => r === 1 ? String(k) : (k === 1 ? '' : k) + '√' + r;
+
+  // ============== EXPLORADOR ==============
+  const FAM = {
+    '45':   { cor: COR.az, ang: [45, 45], lados: k => ({ a: [k, 1], b: [k, 1], h: [k, 2] }), forma: (k) => ({ a: String(k), b: String(k), h: raiz(k, 2) }) },
+    '3060': { cor: COR.vd, ang: [30, 60], lados: k => ({ a: [k, 3], b: [k, 1], h: [2 * k, 1] }), forma: (k) => ({ a: raiz(k, 3), b: String(k), h: String(2 * k) }) },
+    '345':  { cor: COR.lj, ang: [36.87, 53.13], lados: k => ({ a: [4 * k, 1], b: [3 * k, 1], h: [5 * k, 1] }), forma: (k) => ({ a: String(4 * k), b: String(3 * k), h: String(5 * k) }) },
+  };
+  // a = cateto horizontal (adjacente ao ângulo da esquerda), b = cateto vertical (oposto ao ângulo da esquerda)
+  const ex = { f: '45', k: 1, ref: 0 };
+  const cv = $('cv'), cx = cv.getContext('2d');
+
+  function refButtons() {
+    const F = FAM[ex.f];
+    const nomes = ex.f === '345' ? ['α', 'β'] : F.ang.map(a => a + '°');
+    $('ref').innerHTML = nomes.map((n, i) => `<button data-r="${i}" class="${i === ex.ref ? 'on' : ''}">${n}</button>`).join('');
+  }
+  $('fam').onclick = e => { const b = e.target.closest('button'); if (!b) return; ex.f = b.dataset.f; ex.ref = 0;
+    [...$('fam').children].forEach(c => c.classList.toggle('on', c === b)); refButtons(); drawEx(); };
+  $('ref').onclick = e => { const b = e.target.closest('button'); if (!b) return; ex.ref = +b.dataset.r; refButtons(); drawEx(); };
+  $('mul').onclick = e => { const b = e.target.closest('button'); if (!b) return; ex.k = +b.dataset.k;
+    [...$('mul').children].forEach(c => c.classList.toggle('on', c === b)); drawEx(); };
+
+  function lbl(c, t, x, y, cor, size = 24) { c.font = `italic ${size}px "Cambria Math","Times New Roman",serif`; c.fillStyle = cor; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+  function tri(c, P, cor, fill) { c.beginPath(); c.moveTo(...P[0]); c.lineTo(...P[1]); c.lineTo(...P[2]); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = cor; c.lineWidth = 3; c.stroke(); }
+  function line(c, a, b, cor, w) { c.strokeStyle = cor; c.lineWidth = w; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+
+  function drawEx() {
+    const F = FAM[ex.f], k = ex.k, W = cv.width, H = cv.height;
+    cx.clearRect(0, 0, W, H);
+    const L = F.lados(1), va = L.a[0] * Math.sqrt(L.a[1]), vb = L.b[0] * Math.sqrt(L.b[1]);
+    const esc = Math.min((W - 220) / va, (H - 120) / vb);
+    const A = [110, H - 60], B = [110 + va * esc, H - 60], C = [110 + va * esc, H - 60 - vb * esc];
+    tri(cx, [A, B, C], F.cor, 'rgba(255,255,255,0.05)');
+    // ângulo reto
+    cx.strokeStyle = '#e6edf7'; cx.lineWidth = 1.5; cx.strokeRect(B[0] - 18, B[1] - 18, 18, 18);
+    // lado oposto ao ângulo de referência em destaque
+    const oposto = ex.ref === 0 ? [B, C] : [A, B];
+    line(cx, oposto[0], oposto[1], COR.acc, 8);
+    // arcos
+    const angA = Math.atan2(vb, va);
+    cx.strokeStyle = ex.ref === 0 ? COR.acc : '#93a3bb'; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(A[0], A[1], 48, -angA, 0); cx.stroke();
+    cx.strokeStyle = ex.ref === 1 ? COR.acc : '#93a3bb'; cx.beginPath(); cx.arc(C[0], C[1], 42, Math.PI / 2, Math.PI / 2 + (Math.PI / 2 - angA)); cx.stroke();
+    const nomes = ex.f === '345' ? ['α', 'β'] : F.ang.map(a => a + '°');
+    lbl(cx, nomes[0], A[0] + 75 * Math.cos(angA / 2), A[1] - 75 * Math.sin(angA / 2), ex.ref === 0 ? COR.acc : '#93a3bb', 22);
+    lbl(cx, nomes[1], C[0] - 28, C[1] + 70, ex.ref === 1 ? COR.acc : '#93a3bb', 22);
+    // "olho"
+    cx.font = '15px system-ui'; cx.fillStyle = COR.acc; cx.textAlign = 'left';
+    cx.fillText('olho no oposto!', ex.ref === 0 ? A[0] - 20 : C[0] - 170, ex.ref === 0 ? A[1] + 40 : C[1] - 14);
+    // rótulos
+    const fo = F.forma(k);
+    lbl(cx, fo.a, (A[0] + B[0]) / 2, A[1] + 28, ex.ref === 1 ? COR.acc : '#e6edf7', 26);
+    lbl(cx, fo.b, B[0] + 40, (B[1] + C[1]) / 2, ex.ref === 0 ? COR.acc : '#e6edf7', 26);
+    const nx = -(C[1] - A[1]), ny = C[0] - A[0], nl = Math.hypot(nx, ny);
+    lbl(cx, fo.h, (A[0] + C[0]) / 2 + nx / nl * 32, (A[1] + C[1]) / 2 + ny / nl * 32, F.cor, 26);
+
+    // razões
+    const op = ex.ref === 0 ? 'b' : 'a', ad = ex.ref === 0 ? 'a' : 'b';
+    const exato = {
+      '45': ['√2/2', '√2/2', '1'],
+      '3060': ex.ref === 0 ? ['1/2', '√3/2', '√3/3'] : ['√3/2', '1/2', '√3'],
+      '345': ex.ref === 0 ? ['3/5 = 0,6', '4/5 = 0,8', '3/4 = 0,75'] : ['4/5 = 0,8', '3/5 = 0,6', '4/3 ≈ 1,33'],
+    }[ex.f];
+    $('razoes').innerHTML = `
+      <div><small>sen ${nomes[ex.ref]} = oposto / hipotenusa</small>${fo[op]} / ${fo.h} = ${exato[0]}</div>
+      <div><small>cos ${nomes[ex.ref]} = adjacente / hipotenusa</small>${fo[ad]} / ${fo.h} = ${exato[1]}</div>
+      <div><small>tg ${nomes[ex.ref]} = oposto / adjacente</small>${fo[op]} / ${fo[ad]} = ${exato[2]}</div>`;
+  }
+
+  // ============== DESAFIO ==============
+  const dc = $('dc'), dx = dc.getContext('2d');
+  let D = null, acertos = 0, total = 0, resolvido = false;
+
+  function parseResp(s) {
+    s = s.trim().toLowerCase().replace(/\s/g, '').replace(',', '.');
+    s = s.replace(/raiz\(?(\d+(?:\.\d+)?)\)?/g, '√$1').replace(/r(\d)/g, '√$1').replace(/sqrt\(?(\d+)\)?/g, '√$1').replace(/\*/g, '');
+    let m = s.match(/^(\d+(?:\.\d+)?)?√(\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?$/);
+    if (m) return (m[1] ? +m[1] : 1) * Math.sqrt(+m[2]) / (m[3] ? +m[3] : 1);
+    m = s.match(/^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    if (m) return +m[1] / +m[2];
+    return s === '' ? NaN : +s;
+  }
+
+  function novo() {
+    resolvido = false; $('rx').value = ''; $('ry').value = ''; $('fb').innerHTML = 'Descubra os lados que faltam.';
+    const fams = ['45', '3060', '3060', '345'];
+    const f = fams[Math.floor(Math.random() * fams.length)];
+    const k = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12][Math.floor(Math.random() * 11)];
+    const L = FAM[f].lados(k), fo = FAM[f].forma(k);
+    const val = s => s[0] * Math.sqrt(s[1]);
+    const lados = ['a', 'b', 'h'];
+    const dado = lados[Math.floor(Math.random() * 3)];
+    const inc = lados.filter(l => l !== dado);
+    const flip = Math.random() < 0.5;
+    D = { f, k, fo, dado, x: inc[0], y: inc[1], vx: val(L[inc[0]]), vy: val(L[inc[1]]), flip,
+          dica: f === '345' ? (Math.random() < 0.5 ? 'sen θ = 0,6' : 'cos θ = 0,8') : null };
+    drawD();
+  }
+
+  function drawD() {
+    const W = dc.width, H = dc.height, F = FAM[D.f];
+    dx.clearRect(0, 0, W, H);
+    const L = F.lados(1), va = L.a[0] * Math.sqrt(L.a[1]), vb = L.b[0] * Math.sqrt(L.b[1]);
+    const esc = Math.min((W - 300) / va, (H - 100) / vb);
+    let A = [130, H - 50], B = [130 + va * esc, H - 50], C = [130 + va * esc, H - 50 - vb * esc];
+    if (D.flip) { const m = x => W - x; A = [m(A[0]), A[1]]; B = [m(B[0]), B[1]]; C = [m(C[0]), C[1]]; }
+    tri(dx, [A, B, C], F.cor, 'rgba(255,255,255,0.04)');
+    dx.strokeStyle = '#e6edf7'; dx.lineWidth = 1.5; dx.strokeRect(D.flip ? B[0] : B[0] - 16, B[1] - 16, 16, 16);
+    const angA = Math.atan2(vb, va);
+    dx.strokeStyle = COR.acc; dx.lineWidth = 2.5; dx.beginPath();
+    if (!D.flip) dx.arc(A[0], A[1], 46, -angA, 0); else dx.arc(A[0], A[1], 46, Math.PI, Math.PI + angA);
+    dx.stroke();
+    const angTxt = D.f === '345' ? 'θ' : D.f === '45' ? '45°' : '30°';
+    lbl(dx, angTxt, A[0] + (D.flip ? -1 : 1) * 72 * Math.cos(angA / 2), A[1] - 72 * Math.sin(angA / 2), COR.acc, 22);
+    const nome = l => l === D.dado ? (D.fo[l]) : l === D.x ? 'x' : 'y';
+    const corN = l => l === D.dado ? '#e6edf7' : COR.acc;
+    lbl(dx, nome('a'), (A[0] + B[0]) / 2, A[1] + 26, corN('a'), 26);
+    lbl(dx, nome('b'), B[0] + (D.flip ? -38 : 38), (B[1] + C[1]) / 2, corN('b'), 26);
+    const nx = -(C[1] - A[1]), ny = C[0] - A[0], nl = Math.hypot(nx, ny), sg = D.flip ? -1 : 1;
+    lbl(dx, nome('h'), (A[0] + C[0]) / 2 + sg * nx / nl * 30, (A[1] + C[1]) / 2 + sg * ny / nl * 30, corN('h'), 26);
+    if (D.dica) { dx.font = '17px system-ui'; dx.fillStyle = '#93a3bb'; dx.textAlign = 'left'; dx.fillText('Dado: ' + D.dica + (D.dica.startsWith('sen') ? ',  cos θ = 0,8' : ',  sen θ = 0,6'), 16, 26); }
+  }
+
+  function confere() {
+    const x = parseResp($('rx').value), y = parseResp($('ry').value);
+    if (!isFinite(x) || !isFinite(y)) { $('fb').innerHTML = '<b class="bad">Preencha x e y.</b>'; return; }
+    const ok = v => Math.abs(v.r - v.c) / v.c < 0.01;
+    const okx = ok({ r: x, c: D.vx }), oky = ok({ r: y, c: D.vy });
+    if (!resolvido) { total++; if (okx && oky) acertos++; resolvido = true; }
+    $('fb').innerHTML = (okx && oky) ? '<b class="ok">Isso! Os dois estão certos.</b> ' + solucao()
+      : `<b class="bad">${!okx && !oky ? 'x e y não conferem' : !okx ? 'x não confere' : 'y não confere'}.</b> Tente de novo ou veja a solução.`;
+    $('placar').textContent = `Acertos: ${acertos} de ${total}`;
+  }
+  function solucao() {
+    const fam = { '45': 'Isósceles: catetos iguais (a) e hipotenusa a√2.', '3060': '30°–60°: oposto ao 30° = a, hipotenusa = 2a, oposto ao 60° = a√3.', '345': 'Triângulo 3/4/5 (sen θ = 0,6): lados 3x, 4x, 5x.' }[D.f];
+    return `${fam} Aqui a = ${D.k}: <b>x = ${D.fo[D.x]}</b> e <b>y = ${D.fo[D.y]}</b>.`;
+  }
+  $('conf').onclick = confere;
+  $('ver').onclick = () => { if (!resolvido) { total++; resolvido = true; $('placar').textContent = `Acertos: ${acertos} de ${total}`; } $('fb').innerHTML = solucao(); };
+  $('novo').onclick = novo;
+  ['rx', 'ry'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') confere(); }));
+
+  // ============== PLANO INCLINADO ==============
+  const pc = $('pc'), px = pc.getContext('2d');
+  function arrow(c, a, b, cor, w = 5) {
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), h = 14;
+    line(c, a, [b[0] - h * 0.7 * Math.cos(ang), b[1] - h * 0.7 * Math.sin(ang)], cor, w);
+    c.fillStyle = cor; c.beginPath(); c.moveTo(...b);
+    c.lineTo(b[0] - h * Math.cos(ang - 0.4), b[1] - h * Math.sin(ang - 0.4)); c.lineTo(b[0] - h * Math.cos(ang + 0.4), b[1] - h * Math.sin(ang + 0.4)); c.fill();
+  }
+  function drawP() {
+    const th = +$('th').value * Math.PI / 180, m = +$('m').value, g = 10, P = m * g;
+    $('o-th').textContent = fmt(+$('th').value, 2).replace(/,?0+$/, '') + '°';
+    $('o-m').textContent = m + ' kg';
+    const W = pc.width, H = pc.height; px.clearRect(0, 0, W, H);
+    const O = [60, H - 40], comp = Math.min(W - 120, (H - 80) / Math.tan(th));
+    const T = [O[0] + comp, O[1] - comp * Math.tan(th)];
+    px.fillStyle = '#2a3a55'; px.beginPath(); px.moveTo(...O); px.lineTo(O[0] + comp, O[1]); px.lineTo(...T); px.closePath(); px.fill();
+    px.strokeStyle = COR.acc; px.lineWidth = 2; px.beginPath(); px.arc(O[0], O[1], 60, -th, 0); px.stroke();
+    lbl(px, 'θ', O[0] + 82 * Math.cos(th / 2), O[1] - 82 * Math.sin(th / 2), COR.acc, 22);
+    const d = [Math.cos(th), -Math.sin(th)], n = [-Math.sin(th), -Math.cos(th)];
+    const s0 = Math.hypot(T[0] - O[0], T[1] - O[1]) * 0.55;
+    const base = [O[0] + d[0] * s0, O[1] + d[1] * s0];
+    const lado = 54, cm = [base[0] + n[0] * lado / 2, base[1] + n[1] * lado / 2];
+    px.save(); px.translate(...cm); px.rotate(-th); px.fillStyle = COR.lj; px.fillRect(-lado / 2, -lado / 2, lado, lado); px.restore();
+    const sc = Math.min(1.6, 170 / P);
+    const Pv = [cm[0], cm[1] + P * sc];
+    const Px = [cm[0] - d[0] * P * Math.sin(th) * sc, cm[1] - d[1] * P * Math.sin(th) * sc];
+    const Py = [cm[0] - n[0] * P * Math.cos(th) * sc, cm[1] - n[1] * P * Math.cos(th) * sc];
+    px.setLineDash([5, 5]); line(px, Px, Pv, '#93a3bb', 1.5); line(px, Py, Pv, '#93a3bb', 1.5); px.setLineDash([]);
+    px.fillStyle = 'rgba(244,162,97,0.18)'; px.beginPath(); px.moveTo(...cm); px.lineTo(...Py); px.lineTo(...Pv); px.closePath(); px.fill();
+    arrow(px, cm, Pv, COR.vm); arrow(px, cm, Px, COR.az); arrow(px, cm, Py, COR.vd);
+    lbl(px, 'P', Pv[0] + 18, Pv[1] - 8, COR.vm, 22); lbl(px, 'Pₓ', Px[0] - 18, Px[1] - 14, COR.az, 22); lbl(px, 'Pᵧ', Py[0] + 22, Py[1], COR.vd, 22);
+    const sn = Math.sin(th), cs = Math.cos(th);
+    $('pres').innerHTML = `P = m·g = ${m}·10 = <b>${fmt(P, 1)} N</b> &nbsp;·&nbsp; sen θ = ${fmt(sn, 3)} &nbsp; cos θ = ${fmt(cs, 3)}<br>
+      <span style="color:var(--az)">Pₓ = P·sen θ = <b>${fmt(P * sn, 1)} N</b></span> &nbsp;&nbsp; <span style="color:var(--vd)">Pᵧ = P·cos θ = <b>${fmt(P * cs, 1)} N</b></span>`;
+  }
+  $('th').oninput = drawP; $('m').oninput = drawP;
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { $('th').value = b.dataset.t; drawP(); });
+
+  refButtons(); drawEx(); novo(); drawP();
+}
+</script>
+</body>
+</html>
