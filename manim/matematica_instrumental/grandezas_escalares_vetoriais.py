@@ -36,36 +36,49 @@ class GrandezasEscalaresVetoriais(Ritmo, Scene):
         # ================= ESCALARES =================
         sec = Text("Grandezas escalares", font_size=34, color=AZUL).to_edge(UP, buff=0.35)
         self.play(FadeIn(sec))
+        TX = -5.7   # termômetro na esquerda
         tubo = RoundedRectangle(width=0.5, height=4.0, corner_radius=0.25, stroke_color=WHITE, fill_color="#1a2638",
-                                fill_opacity=1).move_to([-4.6, 0.3, 0])
+                                fill_opacity=1).move_to([TX, 0.3, 0])
         bulbo = Circle(radius=0.48, stroke_color=WHITE, fill_color=VERMELHO, fill_opacity=1).next_to(tubo, DOWN, buff=-0.2)
         nivel = ValueTracker(0.2)
         coluna = always_redraw(lambda: Rectangle(width=0.26, height=3.6 * nivel.get_value(), fill_color=VERMELHO,
                                                  fill_opacity=1, stroke_width=0).move_to(
             tubo.get_bottom() + UP * (0.15 + 1.8 * nivel.get_value())))
-        marcas = VGroup(*[Line([-4.3, y, 0], [-4.1, y, 0], color=GREY_B, stroke_width=2)
+        marcas = VGroup(*[Line([TX + 0.3, y, 0], [TX + 0.5, y, 0], color=GREY_B, stroke_width=2)
                           for y in np.linspace(-1.4, 2.0, 9)])
         self.play(FadeIn(tubo), FadeIn(bulbo), FadeIn(marcas))
         self.add(coluna, bulbo)
         self.play(nivel.animate.set_value(0.62), run_time=1.5)
+
+        # lista de exemplos: duas colunas, encostada na direita
+        exemplos = ["Temperatura", "Massa", "Tempo", "Energia", "Trabalho", "Potência",
+                    "Volume", "Área", "Densidade", "Pressão", "Carga elétrica", "Potencial elétrico"]
+        col_a = VGroup(*[Text(e, font_size=24) for e in exemplos[:6]]).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
+        col_b = VGroup(*[Text(e, font_size=24) for e in exemplos[6:]]).arrange(DOWN, aligned_edge=LEFT, buff=0.16)
+        lista = VGroup(col_a, col_b).arrange(RIGHT, buff=0.45, aligned_edge=UP)
+        caixa = SurroundingRectangle(lista, color=AZUL, buff=0.25, corner_radius=0.1)
+        bloco = VGroup(caixa, lista).to_edge(RIGHT, buff=0.35).shift(DOWN * 0.3)
+
+        # coluna do meio: leitura e frase, sempre entre o termômetro e a lista
+        x_esq = tubo.get_right()[0] + 0.9
+        x_dir = caixa.get_left()[0] - 0.4
         leitura = VGroup(
             Text("30", font_size=72, weight=BOLD),
             Text("°C", font_size=60, color=AMARELO),
-        ).arrange(RIGHT, buff=0.15).move_to([-1.6, 1.1, 0])
+        ).arrange(RIGHT, buff=0.15)
+        leitura.move_to([(x_esq + x_dir) / 2, 1.3, 0])
         b_num = Brace(leitura[0], DOWN, color=GREY_B)
         b_un = Brace(leitura[1], DOWN, color=GREY_B)
         t_num = Text("número", font_size=22).next_to(b_num, DOWN, buff=0.1)
         t_un = Text("unidade", font_size=22, color=AMARELO).next_to(b_un, DOWN, buff=0.1)
         self.play(Write(leitura))
         self.play(GrowFromCenter(b_num), GrowFromCenter(b_un), FadeIn(t_num), FadeIn(t_un))
-        frase = Text("Bastam um número e uma unidade\npara ficarem perfeitamente caracterizadas.",
-                     font_size=24, color=GREY_A, line_spacing=1.2).move_to([0.3, -1.8, 0])
+        frase = Text("Bastam um número\ne uma unidade para\nficarem perfeitamente\ncaracterizadas.",
+                     font_size=26, color=GREY_A, line_spacing=1.15)
+        if frase.width > (x_dir - x_esq):
+            frase.scale_to_fit_width(x_dir - x_esq)
+        frase.move_to([(x_esq + x_dir) / 2, -1.2, 0])
         self.play(FadeIn(frase))
-        exemplos = ["Temperatura", "Massa", "Tempo", "Energia", "Trabalho", "Potência",
-                    "Volume", "Área", "Densidade", "Pressão", "Carga elétrica", "Potencial elétrico"]
-        lista = VGroup(*[Text(e, font_size=22) for e in exemplos]).arrange(DOWN, aligned_edge=LEFT, buff=0.12)
-        caixa = SurroundingRectangle(lista, color=AZUL, buff=0.25, corner_radius=0.1)
-        bloco = VGroup(caixa, lista).move_to([4.6, -0.2, 0])
         self.play(Create(caixa), LaggedStart(*[FadeIn(t, shift=LEFT * 0.2) for t in lista], lag_ratio=0.08), run_time=2)
         self.wait(1.5)
         self.play(FadeOut(Group(*self.mobjects)))
