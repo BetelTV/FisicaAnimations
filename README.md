@@ -7,15 +7,20 @@ Animações em **Python (Manim)** e simuladores interativos para as aulas de Fí
 ## Estrutura
 
 ```
-manim/                      ← código Python das animações (uma pasta por tema)
+manim/                         ← código Python das animações (uma pasta por tema)
+  medidas_fisicas/
+    medicoes_cientificas.py
+    sistema_internacional.py
   cinematica_vetorial/
     lancamento_obliquo.py
-docs/                       ← site publicado no GitHub Pages
-  index.html                ← catálogo de todos os temas
+docs/                          ← site publicado no GitHub Pages
+  index.html                   ← catálogo (gerado por tools/gerar_catalogo.py)
+  medidas-fisicas/             ← simuladores de cada aula
   cinematica-vetorial/
-    lancamento-obliquo.html ← simulador interativo + vídeo
-  videos/
-    lancamento-obliquo.mp4  ← vídeo gerado pelo Manim
+  videos/                      ← vídeos gerados pelo Manim
+tools/
+  aulas.json                   ← lista de temas/aulas e quais estão prontas
+  gerar_catalogo.py            ← recria o docs/index.html
 ```
 
 ## Como gerar um vídeo (no Windows)
@@ -38,4 +43,11 @@ docs/                       ← site publicado no GitHub Pages
 
 | Tema | Aula | Vídeo | Simulador |
 |---|---|---|---|
+| Medidas Físicas | Medições Científicas (algarismos significativos, incerteza, ordem de grandeza) | ✅ | ✅ régua virtual com lupa + calculadora de O.G. |
+| Medidas Físicas | Sistema Internacional (SI) — com os prefixos de 2022 | ✅ | ✅ conversor de prefixos + jogo "certo ou errado" |
 | Cinemática Vetorial | Lançamento Oblíquo | ✅ | ✅ |
+
+## Marcar uma aula nova como pronta
+
+1. Adicione a linha em `tools/aulas.json` → `"prontas"`.
+2. Rode `python tools/gerar_catalogo.py`.

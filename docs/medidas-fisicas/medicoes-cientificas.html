@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medições Científicas — Laboratório</title>
+<style>
+  :root{--bg:#0f1724;--panel:#162133;--line:#26344c;--txt:#e6edf7;--muted:#93a3bb;--accent:#ffd166;--ok:#83c167;--bad:#fc6255;--blue:#58c4dd}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1300px;margin:0 auto}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  .wrap{max-width:1300px;margin:0 auto;padding:10px 24px 32px;display:flex;flex-direction:column;gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0c1320;touch-action:none}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-radius:0}
+  .seg button.on{background:var(--accent);color:#1a1a1a;font-weight:600}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:42px}
+  button:hover{background:#2b3d5c}
+  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+  input[type=text]{background:#0c1320;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:16px;width:150px}
+  label.chk{font-size:14px;display:flex;align-items:center;gap:6px}
+  .fb{margin-top:12px;padding:12px 14px;border-radius:8px;background:#0c1320;border:1px solid var(--line);display:none}
+  .fb.show{display:block}
+  .fb b.ok{color:var(--ok)} .fb b.bad{color:var(--bad)}
+  .dig-c{color:#fff;font-weight:700} .dig-d{color:var(--bad);font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:900px){.grid2{grid-template-columns:1fr}}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .presets button{font-size:13px;padding:6px 10px;min-height:34px}
+  .og-out{font-size:22px;margin-top:10px;font-family:"Cambria Math","Times New Roman",serif}
+  .og-out .big{font-size:34px;color:var(--accent)}
+  video{width:100%;border-radius:8px;display:block}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  .formula{background:#0c1320;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+  .formula small{display:block;font-size:13px;color:var(--muted)}
+  footer{max-width:1300px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Medições Científicas</h1>
+  <span class="tag">Medidas Físicas · algarismos significativos, incerteza e ordem de grandeza</span>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Laboratório: meça a peça</h2>
+    <p class="hint">Escolha a régua, use a lupa (passe o mouse ou o dedo sobre a régua) e escreva a medida com um algarismo duvidoso no final.</p>
+    <canvas id="cv" width="1200" height="300" aria-label="Régua virtual com uma peça para medir"></canvas>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Escolha da régua">
+        <button id="r-cm" class="on">Régua 1: centímetros</button>
+        <button id="r-mm">Régua 2: milímetros</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="lupa" checked> Lupa</label>
+      <button id="nova">↻ Nova peça</button>
+    </div>
+    <div class="row">
+      <label for="resp">Minha medida:</label>
+      <input type="text" id="resp" inputmode="decimal" placeholder="ex.: 4,6" autocomplete="off">
+      <span id="un">cm</span>
+      <button class="primary" id="conf">Conferir</button>
+      <button id="rev">Mostrar o valor verdadeiro</button>
+    </div>
+    <div class="fb" id="fb"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Calculadora de ordem de grandeza</h2>
+      <p class="hint">Digite um número (ex.: 340, 300000000, 5,97e24, 6,02 × 10^23) ou escolha um exemplo.</p>
+      <div class="row" style="margin-top:0">
+        <input type="text" id="num" value="340" style="width:220px" autocomplete="off" aria-label="Número">
+        <button class="primary" id="calc">Calcular</button>
+      </div>
+      <div class="presets" id="presets"></div>
+      <canvas id="og" width="640" height="170" style="margin-top:12px" aria-label="Escala entre 10 elevado a n e 10 elevado a n+1"></canvas>
+      <div class="og-out" id="ogout"></div>
+    </section>
+
+    <section class="card">
+      <h2>Animação da aula (Manim/Python)</h2>
+      <video controls preload="metadata" src="../videos/medicoes-cientificas.mp4"></video>
+      <div class="formula"><small>Incerteza de um instrumento</small>metade da menor divisão da escala</div>
+      <div class="formula"><small>Ordem de grandeza de m × 10ⁿ (1 ≤ m &lt; 10)</small>m &lt; 3,16 → 10ⁿ &nbsp;&nbsp;|&nbsp;&nbsp; m ≥ 3,16 → 10ⁿ⁺¹ &nbsp;&nbsp;(√10 ≈ 3,16)</div>
+      <h2 style="margin-top:14px">Para investigar com a turma</h2>
+      <ol>
+        <li>Meça a mesma peça com as duas réguas. Quantos algarismos significativos cada medida tem?</li>
+        <li>Duas pessoas mediram 4,6 cm e 4,7 cm. Alguém errou? Use a incerteza para responder.</li>
+        <li>Por que o limite da ordem de grandeza é 3,16 e não 5?</li>
+        <li>Qual a ordem de grandeza do número de segundos em um ano?</li>
+      </ol>
+    </section>
+  </div>
+</div>
+<footer>Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d) => n.toFixed(d).replace('.', ',');
+
+  // ================= RÉGUA =================
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const ESC = 105;           // px por cm
+  const X0 = 50, YR = 170;   // zero da régua e topo da régua
+  const st = { L: 0, regua: 'cm', mouse: null, revelado: false };
+
+  function novaPeca() {
+    st.L = Math.round((1.2 + Math.random() * 8.6) * 1000) / 1000; // cm, 3 casas
+    st.revelado = false; $('fb').className = 'fb'; $('resp').value = '';
+    draw();
+  }
+
+  function drawScene(c, s) {
+    c.save();
+    c.fillStyle = '#0c1320'; c.fillRect(0, 0, cv.width, cv.height);
+    // peça
+    const grd = c.createLinearGradient(0, YR - 62, 0, YR - 8);
+    grd.addColorStop(0, '#f0c36a'); grd.addColorStop(1, '#b8862e');
+    c.fillStyle = grd; c.strokeStyle = '#ffe1a3'; c.lineWidth = 2;
+    roundRect(c, X0, YR - 62, st.L * ESC, 54, 10); c.fill(); c.stroke();
+    // régua
+    c.fillStyle = '#c9ced6'; roundRect(c, X0 - 22, YR, 10.6 * ESC + 30, 92, 6); c.fill();
+    c.strokeStyle = '#1b2433'; c.fillStyle = '#1b2433'; c.lineWidth = 2;
+    c.font = '20px system-ui'; c.textAlign = 'center';
+    if (st.regua === 'cm') {
+      for (let i = 0; i <= 10; i++) {
+        const x = X0 + i * ESC; line(c, x, YR, x, YR + 44); c.fillText(i, x, YR + 70);
+      }
+      c.font = 'bold 18px system-ui'; c.fillText('cm', X0 + 10.35 * ESC, YR + 70);
+    } else {
+      for (let i = 0; i <= 100; i++) {
+        const x = X0 + i * ESC / 10, h = i % 10 === 0 ? 44 : i % 5 === 0 ? 30 : 18;
+        c.lineWidth = i % 10 === 0 ? 2 : 1.3; line(c, x, YR, x, YR + h);
+        if (i % 10 === 0) c.fillText(i, x, YR + 70);
+      }
+      c.font = 'bold 18px system-ui'; c.fillText('mm', X0 + 10.35 * ESC, YR + 70);
+    }
+    // faixa de incerteza após revelar
+    if (st.revelado) {
+      const div = st.regua === 'cm' ? 1 : 0.1;
+      const lido = Math.round(st.L / div * 10) / 10 * div;
+      const a = X0 + (lido - div / 2) * ESC, b = X0 + (lido + div / 2) * ESC;
+      c.fillStyle = 'rgba(255,209,102,0.30)'; c.fillRect(a, YR - 70, b - a, 120);
+      c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.strokeRect(a, YR - 70, b - a, 120);
+      c.strokeStyle = '#fc6255'; c.lineWidth = 2; line(c, X0 + st.L * ESC, YR - 80, X0 + st.L * ESC, YR + 50);
+    }
+    c.restore();
+  }
+
+  function draw() {
+    drawScene(ctx);
+    if ($('lupa').checked && st.mouse) {
+      const { x, y } = st.mouse, R = 92, Z = 2.6;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(x, y - 110 < R ? y + 10 : y - 110, R, 0, Math.PI * 2); ctx.clip();
+      const cy = y - 110 < R ? y + 10 : y - 110;
+      ctx.translate(x, cy); ctx.scale(Z, Z); ctx.translate(-x, -Math.min(Math.max(y, YR - 40), YR + 40));
+      drawScene(ctx);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(x, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 4; ctx.stroke();
+    }
+  }
+  function line(c, a, b, d, e) { c.beginPath(); c.moveTo(a, b); c.lineTo(d, e); c.stroke(); }
+  function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+  function pos(e) {
+    const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    return { x: (p.clientX - r.left) * cv.width / r.width, y: (p.clientY - r.top) * cv.height / r.height };
+  }
+  cv.addEventListener('pointermove', e => { st.mouse = pos(e); draw(); });
+  cv.addEventListener('pointerdown', e => { st.mouse = pos(e); draw(); });
+  cv.addEventListener('pointerleave', () => { st.mouse = null; draw(); });
+  $('lupa').onchange = draw;
+
+  function setRegua(r) {
+    st.regua = r; $('r-cm').classList.toggle('on', r === 'cm'); $('r-mm').classList.toggle('on', r === 'mm');
+    $('un').textContent = r; $('resp').placeholder = r === 'cm' ? 'ex.: 4,6' : 'ex.: 46,3';
+    $('fb').className = 'fb'; draw();
+  }
+  $('r-cm').onclick = () => setRegua('cm');
+  $('r-mm').onclick = () => setRegua('mm');
+  $('nova').onclick = novaPeca;
+
+  function digitos(str) {
+    // marca algarismos certos e o duvidoso (último)
+    const chars = str.split(''); let idxs = [];
+    chars.forEach((ch, i) => { if (/\d/.test(ch)) idxs.push(i); });
+    // zeros à esquerda não são significativos
+    let first = idxs.findIndex(i => chars[i] !== '0');
+    if (first < 0) first = idxs.length - 1;
+    const sig = idxs.slice(first), last = sig[sig.length - 1];
+    return { n: sig.length, html: chars.map((ch, i) => i === last ? `<span class="dig-d">${ch}</span>` : sig.includes(i) ? `<span class="dig-c">${ch}</span>` : ch).join('') };
+  }
+
+  $('conf').onclick = () => {
+    const raw = $('resp').value.trim().replace(/\s/g, '');
+    const fb = $('fb'); fb.className = 'fb show';
+    if (!/^\d+([.,]\d+)?$/.test(raw)) { fb.innerHTML = '<b class="bad">Escreva só o número</b>, por exemplo 4,6 (a unidade já está ao lado).'; return; }
+    const v = parseFloat(raw.replace(',', '.'));
+    const casas = (raw.split(/[.,]/)[1] || '').length;
+    const verdadeiro = st.regua === 'cm' ? st.L : st.L * 10;
+    const div = 1; // menor divisão na unidade da régua (1 cm ou 1 mm)
+    const d = digitos(raw.replace('.', ','));
+    let msg = `Sua medida: <b>${d.html} ${st.regua}</b> → ${d.n} algarismo${d.n > 1 ? 's' : ''} significativo${d.n > 1 ? 's' : ''} (em vermelho, o duvidoso).<br>`;
+    if (casas === 0) msg += '<b class="bad">Faltou o algarismo duvidoso.</b> Entre dois traços, estime mais uma casa: ela também é significativa!<br>';
+    else if (casas > 1) msg += `<b class="bad">Algarismos demais.</b> Com essa régua só dá para estimar <b>uma</b> casa além dos traços; o resto é chute.<br>`;
+    const erro = Math.abs(v - verdadeiro);
+    if (erro <= 0.2 * div) msg += '<b class="ok">Ótima estimativa!</b> ';
+    else if (erro <= 0.5 * div) msg += '<b class="ok">Dentro da incerteza.</b> ';
+    else msg += '<b class="bad">Fora da incerteza</b>: olhe de novo com a lupa. ';
+    msg += `Incerteza desta régua: ± 0,5 ${st.regua} (metade da menor divisão). Assim: <b>(${fmt(v, Math.max(casas, 1))} ± 0,5) ${st.regua}</b>, ou seja, entre ${fmt(v - 0.5, Math.max(casas, 1))} e ${fmt(v + 0.5, Math.max(casas, 1))} ${st.regua}.`;
+    fb.innerHTML = msg;
+  };
+  $('resp').addEventListener('keydown', e => { if (e.key === 'Enter') $('conf').onclick(); });
+
+  $('rev').onclick = () => {
+    st.revelado = true; draw();
+    const fb = $('fb'); fb.className = 'fb show';
+    const cm = fmt(st.L, 3), mm = fmt(st.L * 10, 2);
+    const l1 = fmt(Math.round(st.L * 10) / 10, 1), l2 = fmt(Math.round(st.L * 100) / 10, 1);
+    fb.innerHTML = `Comprimento "verdadeiro" (linha vermelha): <b>${cm} cm = ${mm} mm</b>.<br>
+      Leitura esperada na régua 1: <b>${l1} cm</b> (${digitos(l1).n} algarismos significativos) · na régua 2: <b>${l2} mm</b> (${digitos(l2).n} algarismos significativos).<br>
+      A faixa amarela é o intervalo de confiabilidade da régua escolhida: na régua de mm ela é 10 vezes mais estreita → <b>mais precisão</b>.`;
+  };
+
+  // ================= ORDEM DE GRANDEZA =================
+  const og = $('og'), oc = og.getContext('2d');
+  const presets = [
+    ['Velocidade da luz (m/s)', '3e8'], ['Velocidade do som no ar (m/s)', '340'],
+    ['Massa da Terra (kg)', '5,97e24'], ['Raio do átomo de hidrogênio (m)', '5,3e-11'],
+    ['População do Brasil (Censo 2022)', '203000000'], ['Segundos em um dia', '86400'],
+  ];
+  $('presets').innerHTML = presets.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('');
+  $('presets').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('num').value = presets[+b.dataset.i][1]; calcOG(); };
+
+  function parseNum(s) {
+    s = s.trim().replace(/\s/g, '').replace(/·|×|x|\*/gi, 'x');
+    let m = s.match(/^([+-]?[\d.,]+)x10\^?([+-]?\d+)$/);
+    if (m) return parseFloat(m[1].replace(/\./g, '').replace(',', '.')) * Math.pow(10, +m[2]);
+    m = s.match(/^([+-]?[\d.,]+)e([+-]?\d+)$/i);
+    if (m) return parseFloat(m[1].replace(',', '.')) * Math.pow(10, +m[2]);
+    if (/^[\d.]+,\d+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    else s = s.replace(',', '.');
+    return parseFloat(s);
+  }
+  const sup = n => String(n).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+
+  function calcOG() {
+    const v = Math.abs(parseNum($('num').value));
+    const W = og.width, H = og.height, XL = 40, XR = W - 40, YE = 90;
+    oc.clearRect(0, 0, W, H);
+    if (!isFinite(v) || v === 0) { $('ogout').textContent = 'Número inválido.'; return; }
+    let n = Math.floor(Math.log10(v)), m = v / Math.pow(10, n);
+    if (m >= 9.9995) { m /= 10; n += 1; }
+    const xl = t => XL + (XR - XL) * Math.log10(t);
+    // faixas
+    oc.fillStyle = 'rgba(88,196,221,0.22)'; oc.fillRect(XL, YE + 28, xl(Math.sqrt(10)) - XL, 30);
+    oc.fillStyle = 'rgba(131,193,103,0.22)'; oc.fillRect(xl(Math.sqrt(10)), YE + 28, XR - xl(Math.sqrt(10)), 30);
+    oc.font = '17px system-ui'; oc.textAlign = 'center'; oc.fillStyle = '#c8d3e3';
+    oc.fillText('O.G. = 10' + sup(n), (XL + xl(Math.sqrt(10))) / 2, YE + 48);
+    oc.fillText('O.G. = 10' + sup(n + 1), (xl(Math.sqrt(10)) + XR) / 2, YE + 48);
+    // eixo
+    oc.strokeStyle = '#93a3bb'; oc.lineWidth = 2; line(oc, XL, YE, XR, YE);
+    oc.fillStyle = '#93a3bb'; oc.font = '17px system-ui';
+    for (let k = 1; k <= 10; k++) { line(oc, xl(k), YE - 8, xl(k), YE + 8); if (k < 10) oc.fillText(k, xl(k), YE + 24); }
+    oc.font = '21px serif'; oc.fillStyle = '#e6edf7';
+    oc.fillText('10' + sup(n), XL, YE - 18); oc.fillText('10' + sup(n + 1), XR, YE - 18);
+    // 3,16
+    oc.strokeStyle = '#ffd166'; oc.setLineDash([5, 5]); line(oc, xl(Math.sqrt(10)), YE - 60, xl(Math.sqrt(10)), YE + 60); oc.setLineDash([]);
+    oc.fillStyle = '#ffd166'; oc.font = '17px system-ui'; oc.fillText('√10 ≈ 3,16', xl(Math.sqrt(10)), YE - 66);
+    // ponto
+    oc.fillStyle = '#fc6255'; oc.beginPath(); oc.arc(xl(m), YE, 9, 0, 7); oc.fill();
+    const ogExp = m < Math.sqrt(10) ? n : n + 1;
+    const mStr = fmt(m, m % 1 === 0 ? 0 : 2).replace(/,?0+$/, '');
+    $('ogout').innerHTML = `${$('num').value} = <b>${mStr} × 10${sup(n)}</b> → m ${m < Math.sqrt(10) ? '&lt;' : '≥'} 3,16 → O.G. = <span class="big">10${sup(ogExp)}</span>`;
+  }
+  $('calc').onclick = calcOG;
+  $('num').addEventListener('keydown', e => { if (e.key === 'Enter') calcOG(); });
+
+  novaPeca(); calcOG();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+{
+ "temas": [
+  {
+   "tema": "Medidas Físicas",
+   "aulas": [
+    "Medições Científicas",
+    "Sistema Internacional (SI)"
+   ]
+  },
+  {
+   "tema": "Matemática Instrumental",
+   "aulas": [
+    "Grandezas Escalares e Vetoriais",
+    "Subtração Vetorial",
+    "Ciclo Trigonométrico",
+    "Grandezas Diretamente Proporcionais",
+    "Grandezas Inversamente Proporcionais",
+    "Triângulos Retângulos"
+   ]
+  },
+  {
+   "tema": "Cinemática Escalar",
+   "aulas": [
+    "Conceitos Iniciais de Cinemática",
+    "Deslocamento e Velocidade Média",
+    "Movimento Uniforme",
+    "Velocidade Relativa",
+    "MUV (Movimento Uniformemente Variado)",
+    "MUV Classificacao dos Movimentos",
+    "MUV Graficos",
+    "MUV Regra de Galileu",
+    "MUV-Lançamento Vertical e Queda Livre",
+    "MCU Transmissão de Rotação",
+    "Movimento Circular Uniforme"
+   ]
+  },
+  {
+   "tema": "Cinemática Vetorial",
+   "aulas": [
+    "Velocidade e Aceleração",
+    "Aceleração Tangencial",
+    "Aceleração Centrípeta",
+    "Composição de Movimento",
+    "Lançamento Oblíquo"
+   ]
+  },
+  {
+   "tema": "Dinâmica",
+   "aulas": [
+    "Leis de Newton",
+    "Força Peso",
+    "Força Normal",
+    "Força de Tração",
+    "Força Elástica",
+    "Força de Resistência do Ar",
+    "Força de Atrito",
+    "Resumo de Forças da Dinâmica",
+    "Trabalho de uma força",
+    "Trabalho do peso",
+    "Trabalho da Força Elastica",
+    "Energias Mecânicas",
+    "Potência",
+    "SistConservativo e NaoConservativo",
+    "Impulso",
+    "Quantidade de Movimento",
+    "Teorema do Impulso",
+    "Conservação da Quantidade de Movimento",
+    "Choques Mecanicos Frontais",
+    "Dinâmica do Movimento Curvo"
+   ]
+  },
+  {
+   "tema": "Estática",
+   "aulas": [
+    "Centro de Massa",
+    "Equilíbrio do Ponto Material",
+    "Momento de uma Força"
+   ]
+  },
+  {
+   "tema": "Gravitação",
+   "aulas": [
+    "Leis de Kepler",
+    "Lei da Gravitação Universal",
+    "Campo Gravitacional",
+    "Variação de g com a Latitude",
+    "Velocidades Orbital e de Escape",
+    "Estudo gráfico do Campo Gravitacional"
+   ]
+  },
+  {
+   "tema": "Hidrostática",
+   "aulas": [
+    "Princípio de Pascal",
+    "Paradoxo de Pascal",
+    "Princípio de Arquimedes (empuxo)"
+   ]
+  },
+  {
+   "tema": "Termologia",
+   "aulas": [
+    "Capacidade Térmica",
+    "Escalas Termométricas",
+    "A Escala Kelvin",
+    "Calor Sensível",
+    "Calor Latente",
+    "Dilatação dos Líquidos",
+    "Comportamento anômalo da Água",
+    "Sistemas Térmicos"
+   ]
+  },
+  {
+   "tema": "Gases",
+   "aulas": [
+    "Lei Geral dos Gases Perfeitos Equação de Clapeyron",
+    "Transformações Gasosas",
+    "Diagrama de Fases e Isotermas de Andrews"
+   ]
+  },
+  {
+   "tema": "Termodinâmica",
+   "aulas": [
+    "1ª Lei da Termodinâmica",
+    "2ª Lei da Termodinâmica"
+   ]
+  },
+  {
+   "tema": "Óptica",
+   "aulas": [
+    "O Centro e a Régua",
+    "Ângulo Limite de Refração",
+    "Focando no centro da lente",
+    "Óptica da Visão"
+   ]
+  },
+  {
+   "tema": "Ondulatória",
+   "aulas": [
+    "Movimento Harmônico Simples",
+    "Conceito e Classificação das ondas",
+    "Reflexão e Refração de Ondas",
+    "Interferência",
+    "Interferência de ondas bidimensionais",
+    "Difração, Polarização e Princípio de Huygens",
+    "Vibrações Estacionárias (Cordas vibrantes)",
+    "Vibrações Estacionárias (Tubos sonoros)",
+    "Ressonância",
+    "Cinemática do MHS",
+    "Dinâmica do MHS"
+   ]
+  },
+  {
+   "tema": "Acústica",
+   "aulas": [
+    "O som",
+    "Intensidade sonora",
+    "Ressonância",
+    "Batimento",
+    "Eco e Reverberação",
+    "Efeito Doppler Fizeau"
+   ]
+  },
+  {
+   "tema": "Eletrostática",
+   "aulas": [
+    "Campo Elétrico de uma carga isolada",
+    "Campo elétrico devido a várias cargas",
+    "Potencial elétrico de uma carga isolada",
+    "Superfície Equipotencial",
+    "Trabalho no Campo Elétrico",
+    "Campo Elétrico Uniforme",
+    "Condutores em Equilíbrio Eletrostático",
+    "Densidade Superficial de Carga",
+    "Campo elétrico nos Condutores Esféricos",
+    "Potencial Elétrico no condutor esférico",
+    "Capacidade Eletrostática",
+    "Capacidade do condutor esférico",
+    "Princípio da Conservação da Carga Elétrica",
+    "Processo de Eletrização",
+    "Capacitores",
+    "Capacitor Plano",
+    "Associação de Capacitores",
+    "Resumo de Campo e Potencial Eletricos de uma carga"
+   ]
+  },
+  {
+   "tema": "Eletrodinâmica",
+   "aulas": [
+    "Carga Elétrica",
+    "Corrente Elétrica",
+    "Primeira Lei de Ohm",
+    "Segunda Lei de Ohm",
+    "Tensão e Potência Elétricas",
+    "Potência Dissipada",
+    "Associação Série de Resistores",
+    "Associação Paralelo de resistores",
+    "Curto Circuito",
+    "Associação MISTA de Resistores",
+    "Geradores",
+    "Geradores Graficos",
+    "Geradores Associados",
+    "Receptores",
+    "Lei de Ohm-Pouillett",
+    "Leis de Kirchhoff",
+    "Medidores Elétricos",
+    "Estudo do Rendimento",
+    "Interruptores em Paralelo"
+   ]
+  },
+  {
+   "tema": "Eletromagnetismo",
+   "aulas": [
+    "Imãs e Linhas de Indução Magnética",
+    "Experimento de Oersted",
+    "Campo Magnético de condutor retilíneo",
+    "Campo na Espira Circular",
+    "Bobina Chata e Solenoide",
+    "Força Magnética de Lorentz",
+    "Carga Elétrica lançada em Campo Magnético Uniforme",
+    "Fluxo Magnético",
+    "Leis de Lenz e de Faraday",
+    "Indução Eletromagnética",
+    "Corrente Alternada",
+    "Filtro de velocidades e Espectrômetro de massa"
+   ]
+  }
+ ],
+ "prontas": {
+  "Lançamento Oblíquo": "cinematica-vetorial/lancamento-obliquo.html",
+  "Medições Científicas": "medidas-fisicas/medicoes-cientificas.html",
+  "Sistema Internacional (SI)": "medidas-fisicas/sistema-internacional.html"
+ }
+}

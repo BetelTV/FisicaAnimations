@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Internacional — Conversor e Jogo</title>
+<style>
+  :root{--bg:#0f1724;--panel:#162133;--line:#26344c;--txt:#e6edf7;--muted:#93a3bb;--accent:#ffd166;--ok:#83c167;--bad:#fc6255;--blue:#58c4dd}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1300px;margin:0 auto}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  .wrap{max-width:1300px;margin:0 auto;padding:10px 24px 32px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+  @media (max-width:950px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .full{grid-column:1/-1}
+  h2{font-size:19px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+  .conv{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  input,select{background:#0c1320;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;min-height:42px}
+  input{width:130px}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:42px}
+  button:hover{background:#2b3d5c}
+  .result{margin:14px 0 6px;font-size:26px;font-family:"Cambria Math","Times New Roman",serif}
+  .result .eq{color:var(--accent)}
+  .passo{color:var(--muted);font-size:15px}
+  .escada{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:14px}
+  .deg{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#0c1320;cursor:pointer;line-height:1.3}
+  .deg b{font-size:15px}
+  .deg .f{color:var(--muted)}
+  .deg.de{border-color:var(--blue);background:rgba(88,196,221,.16)}
+  .deg.para{border-color:var(--accent);background:rgba(255,209,102,.16)}
+  .deg.novo{position:relative}
+  .deg.novo::after{content:"2022";position:absolute;top:4px;right:6px;font-size:10px;color:var(--accent)}
+  .q{font-size:24px;margin:10px 0 4px;min-height:40px;font-weight:600}
+  .q small{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+  .btns{display:flex;gap:10px;margin:10px 0}
+  .btns button{flex:1;font-size:17px;font-weight:600}
+  #b-certo{border-color:var(--ok)} #b-errado{border-color:var(--bad)}
+  .fb{min-height:70px;padding:10px 12px;border-radius:8px;background:#0c1320;border:1px solid var(--line)}
+  .fb b.ok{color:var(--ok)} .fb b.bad{color:var(--bad)}
+  .placar{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:13px}
+  td.s{color:var(--accent);font-weight:700}
+  video{width:100%;border-radius:8px;display:block}
+  footer{max-width:1300px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Sistema Internacional de Unidades</h1>
+  <span class="tag">Medidas Físicas · unidades, prefixos e regras de escrita</span>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>Conversor de prefixos</h2>
+    <p class="hint">Escolha o valor, o prefixo de origem e o de destino. Você também pode clicar na escada: o 1º clique escolhe a origem e o 2º, o destino.</p>
+    <div class="conv">
+      <input id="val" type="text" inputmode="decimal" value="5" aria-label="Valor">
+      <select id="de" aria-label="Prefixo de origem"></select>
+      <select id="un" aria-label="Unidade">
+        <option value="m">m (metro)</option><option value="g">g (grama)</option><option value="s">s (segundo)</option>
+        <option value="L">L (litro)</option><option value="W">W (watt)</option><option value="J">J (joule)</option><option value="Hz">Hz (hertz)</option><option value="Pa">Pa (pascal)</option>
+      </select>
+      <span>→</span>
+      <select id="para" aria-label="Prefixo de destino"></select>
+    </div>
+    <div class="result" id="res"></div>
+    <div class="passo" id="passo"></div>
+    <div class="escada" id="escada"></div>
+  </section>
+
+  <section class="card">
+    <h2>Jogo: certo ou errado?</h2>
+    <p class="hint">A forma escrita segue as regras do SI?</p>
+    <div class="q" id="q"></div>
+    <div class="btns"><button id="b-certo">✓ Certo</button><button id="b-errado">✗ Errado</button></div>
+    <div class="fb" id="fbq">Responda para ver a regra.</div>
+    <div class="placar"><span id="placar">Acertos: 0 de 0</span><button id="prox" style="min-height:34px;padding:4px 12px">Próxima →</button></div>
+  </section>
+
+  <section class="card">
+    <h2>As 7 grandezas fundamentais</h2>
+    <table>
+      <thead><tr><th>Grandeza</th><th>Unidade</th><th>Símbolo</th></tr></thead>
+      <tbody id="fund"></tbody>
+    </table>
+    <p class="hint" style="margin-top:10px">Todas as outras unidades são derivadas destas. Ex.: N = kg·m/s², J = N·m, W = J/s.</p>
+  </section>
+
+  <section class="card">
+    <h2>Animação da aula (Manim/Python)</h2>
+    <video controls preload="metadata" src="../videos/sistema-internacional.mp4"></video>
+  </section>
+</div>
+<footer>Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const sup = n => String(n).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+
+  // ---------- prefixos (inclui os aprovados em 2022) ----------
+  const P = [
+    ['quetta','Q',30,1],['ronna','R',27,1],['yotta','Y',24],['zetta','Z',21],['exa','E',18],['peta','P',15],
+    ['tera','T',12],['giga','G',9],['mega','M',6],['quilo','k',3],['hecto','h',2],['deca','da',1],
+    ['sem prefixo','',0],
+    ['deci','d',-1],['centi','c',-2],['mili','m',-3],['micro','μ',-6],['nano','n',-9],['pico','p',-12],
+    ['femto','f',-15],['atto','a',-18],['zepto','z',-21],['yocto','y',-24],['ronto','r',-27,1],['quecto','q',-30,1],
+  ];
+  const opts = P.map((p, i) => `<option value="${i}">${p[1] || '—'} ${p[0]} (10${sup(p[2])})</option>`).join('');
+  $('de').innerHTML = opts; $('para').innerHTML = opts;
+  $('de').value = 9; $('para').value = 12;
+
+  $('escada').innerHTML = P.map((p, i) => `<div class="deg${p[3] ? ' novo' : ''}" data-i="${i}"><b>${p[1] || '—'}</b> ${p[0]}<br><span class="f">10${sup(p[2])}</span></div>`).join('');
+  let clique = 0;
+  $('escada').onclick = e => {
+    const d = e.target.closest('.deg'); if (!d) return;
+    if (clique % 2 === 0) $('de').value = d.dataset.i; else $('para').value = d.dataset.i;
+    clique++; conv();
+  };
+
+  function numBR(x) {
+    if (x === 0) return '0';
+    const a = Math.abs(x);
+    if (a >= 1e-4 && a < 1e9) {
+      let s = x.toPrecision(10).replace(/\.?0+$/, '');
+      if (s.includes('e')) s = String(Number(s));
+      const [i, d] = s.split('.');
+      return i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '');
+    }
+    const e = Math.floor(Math.log10(a)); const m = x / Math.pow(10, e);
+    return String(Number(m.toPrecision(6))).replace('.', ',') + ' × 10' + sup(e);
+  }
+
+  function conv() {
+    const v = parseFloat($('val').value.replace(/\./g, '').replace(',', '.'));
+    const a = P[+$('de').value], b = P[+$('para').value], u = $('un').value;
+    document.querySelectorAll('.deg').forEach(d => {
+      d.classList.toggle('de', d.dataset.i === $('de').value);
+      d.classList.toggle('para', d.dataset.i === $('para').value);
+    });
+    if (!isFinite(v)) { $('res').textContent = 'Digite um número.'; $('passo').textContent = ''; return; }
+    const dif = a[2] - b[2];
+    const r = v * Math.pow(10, dif);
+    $('res').innerHTML = `${numBR(v)} ${a[1]}${u} <span class="eq">= ${numBR(r)} ${b[1]}${u}</span>`;
+    const dir = dif > 0 ? 'para um prefixo menor: o número aumenta' : dif < 0 ? 'para um prefixo maior: o número diminui' : 'mesmo prefixo';
+    $('passo').innerHTML = `${a[0]} = 10${sup(a[2])} e ${b[0]} = 10${sup(b[2])} → multiplica por 10${sup(a[2])} ÷ 10${sup(b[2])} = <b>10${sup(dif)}</b> (${dir}).` +
+      (u === 'g' && (a[1] === 'k' || b[1] === 'k') ? '<br>Lembre: o quilograma (kg) é a unidade de massa do SI, mas os prefixos são aplicados ao <b>grama</b>.' : '');
+  }
+  ['val', 'de', 'para', 'un'].forEach(id => $(id).addEventListener('input', conv));
+
+  // ---------- grandezas fundamentais ----------
+  const F = [['Comprimento','metro','m'],['Massa','quilograma','kg'],['Tempo','segundo','s'],['Intensidade de corrente elétrica','ampère','A'],['Temperatura termodinâmica','kelvin','K'],['Intensidade luminosa','candela','cd'],['Quantidade de matéria','mol','mol']];
+  $('fund').innerHTML = F.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td><td class="s">${f[2]}</td></tr>`).join('');
+
+  // ---------- jogo ----------
+  const Q = [
+    ['10 kgs', false, 'Símbolos nunca vão para o plural: 10 kg.'],
+    ['5 km', true, 'Prefixo quilo (k) minúsculo + metro (m).'],
+    ['5 Km', false, 'O símbolo do prefixo quilo é k minúsculo: 5 km.'],
+    ['80 km/h', true, 'Dois símbolos combinados: quilômetro por hora.'],
+    ['80 quilômetros/h', false, 'Não misture nome por extenso com símbolo: 80 km/h ou 80 quilômetros por hora.'],
+    ['Um motor de 200 Newtons', false, 'Nome de unidade sempre com inicial minúscula: 200 newtons (símbolo N).'],
+    ['1 N', true, 'O símbolo vem do nome de uma pessoa (Newton), por isso é maiúsculo.'],
+    ['5 mμm', false, 'Não misture prefixos: 5 × 10⁻⁹ m = 5 nm.'],
+    ['1 mg', true, 'Os prefixos de massa vão no grama: 1 mg = 10⁻³ g.'],
+    ['1 μkg', false, 'Prefixos de massa vão no grama: 1 μkg = 1 mg.'],
+    ['20 metros por segundos', false, 'O denominador não recebe "s": metros por segundo.'],
+    ['3 hertz', true, 'Unidades terminadas em s, x ou z não mudam no plural: hertz, lux, siemens.'],
+    ['5 metros quadrados', true, 'Palavras não ligadas por hífen: as duas vão para o plural.'],
+    ['2 quilowatts-hora', false, 'Em palavras compostas por multiplicação, as duas flexionam: quilowatts-horas.'],
+    ['25 °C', true, 'Grau Celsius é a exceção: o nome leva C maiúsculo (Celsius) e o símbolo é °C.'],
+    ['12 W', true, 'Watt vem de James Watt: símbolo maiúsculo W.'],
+    ['3 Kelvin', false, 'Nome de unidade com inicial minúscula e plural com "s": 3 kelvins (símbolo K, sem "grau").'],
+    ['N·m', true, 'Símbolos compostos por multiplicação podem ser separados por ponto: N·m ou Nm.'],
+  ];
+  let ordem = [], atual = 0, acertos = 0, total = 0, respondida = false;
+  function embaralha() { ordem = Q.map((_, i) => i).sort(() => Math.random() - 0.5); atual = 0; }
+  function mostra() {
+    if (atual >= ordem.length) embaralha();
+    const q = Q[ordem[atual]];
+    $('q').innerHTML = q[0] + '<small>Está escrito certo?</small>';
+    $('fbq').innerHTML = 'Responda para ver a regra.'; respondida = false;
+  }
+  function responde(r) {
+    if (respondida) return; respondida = true;
+    const q = Q[ordem[atual]]; total++;
+    const ok = r === q[1]; if (ok) acertos++;
+    $('fbq').innerHTML = `<b class="${ok ? 'ok' : 'bad'}">${ok ? 'Isso!' : 'Ops!'}</b> Está ${q[1] ? '<b class="ok">certo</b>' : '<b class="bad">errado</b>'}. ${q[2]}`;
+    $('placar').textContent = `Acertos: ${acertos} de ${total}`;
+  }
+  $('b-certo').onclick = () => responde(true);
+  $('b-errado').onclick = () => responde(false);
+  $('prox').onclick = () => { atual++; mostra(); };
+
+  embaralha(); mostra(); conv();
+}
+</script>
+</body>
+</html>
