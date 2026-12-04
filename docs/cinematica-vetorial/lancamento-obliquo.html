@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lançamento Oblíquo — Simulador</title>
+<style>
+  :root{
+    --bg:#0f1724; --panel:#162133; --line:#26344c; --txt:#e6edf7; --muted:#93a3bb;
+    --vx:#58c4dd; --vy:#83c167; --v:#fc6255; --g:#ffd166; --accent:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  header a:hover{color:var(--txt)}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  main{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:18px;padding:12px 24px 28px;max-width:1400px;margin:0 auto}
+  @media (max-width:980px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+  #stage{position:relative;padding:8px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0c1320}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 10px 4px;font-variant-numeric:tabular-nums;font-size:15px}
+  .readout b{font-weight:600}
+  .c-vx{color:var(--vx)} .c-vy{color:var(--vy)} .c-v{color:var(--v)} .c-g{color:var(--g)}
+  aside{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .ctl label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+  .ctl output{font-variant-numeric:tabular-nums;color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  select{width:100%;background:#0c1320;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px}
+  .btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 6px;font-size:14px;cursor:pointer}
+  button:hover{background:#2b3d5c}
+  button.primary{background:var(--accent);color:#1a1a1a;border-color:var(--accent);font-weight:600}
+  .checks{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  .checks input{accent-color:var(--accent);margin-right:6px}
+  .results{font-size:15px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:12px}
+  .results div{display:flex;justify-content:space-between;padding:2px 0}
+  .results .f{color:var(--muted);font-size:13px}
+  section.below{max-width:1400px;margin:0 auto;padding:0 24px 40px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:980px){section.below{grid-template-columns:1fr}}
+  section.below .card{padding:16px 18px}
+  h2{font-size:18px;margin:0 0 10px}
+  video{width:100%;border-radius:8px;display:block}
+  .formula{background:#0c1320;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-family:"Cambria Math","Times New Roman",serif;font-size:18px}
+  .formula small{display:block;font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);margin-bottom:2px}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Lançamento Oblíquo</h1>
+  <span class="tag">Cinemática Vetorial · 1ª série EM</span>
+</header>
+
+<main>
+  <div class="card" id="stage">
+    <canvas id="cv" width="1200" height="620" aria-label="Simulação de lançamento oblíquo"></canvas>
+    <div class="readout">
+      <span>t = <b id="r-t">0,00</b> s</span>
+      <span>x = <b id="r-x">0,0</b> m</span>
+      <span>y = <b id="r-y">0,0</b> m</span>
+      <span class="c-vx">vₓ = <b id="r-vx">0,0</b> m/s</span>
+      <span class="c-vy">vᵧ = <b id="r-vy">0,0</b> m/s</span>
+      <span class="c-v">|v| = <b id="r-v">0,0</b> m/s</span>
+    </div>
+  </div>
+
+  <aside class="card">
+    <div class="ctl">
+      <label for="v0">Velocidade inicial v₀ <output id="o-v0">20 m/s</output></label>
+      <input type="range" id="v0" min="5" max="35" step="1" value="20">
+    </div>
+    <div class="ctl">
+      <label for="th">Ângulo de lançamento θ <output id="o-th">53°</output></label>
+      <input type="range" id="th" min="5" max="85" step="1" value="53">
+    </div>
+    <div class="ctl">
+      <label for="gsel">Gravidade g</label>
+      <select id="gsel">
+        <option value="10" selected>Terra (aprox.) — 10 m/s²</option>
+        <option value="9.8">Terra — 9,8 m/s²</option>
+        <option value="3.7">Marte — 3,7 m/s²</option>
+        <option value="1.6">Lua — 1,6 m/s²</option>
+        <option value="24.8">Júpiter — 24,8 m/s²</option>
+      </select>
+    </div>
+    <div class="btns">
+      <button class="primary" id="b-play">▶ Lançar</button>
+      <button id="b-pause">⏸ Pausar</button>
+      <button id="b-reset">↺ Reiniciar</button>
+    </div>
+    <div class="ctl">
+      <label for="spd">Velocidade da animação <output id="o-spd">1×</output></label>
+      <input type="range" id="spd" min="0.1" max="2" step="0.1" value="1">
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="c-comp" checked>Vetores vₓ e vᵧ (componentes)</label>
+      <label><input type="checkbox" id="c-res" checked>Vetor velocidade v (resultante)</label>
+      <label><input type="checkbox" id="c-strobe" checked>Posições a cada intervalo de tempo</label>
+      <label><input type="checkbox" id="c-proj">Projeções nos eixos (M.U. e M.U.V.)</label>
+      <label><input type="checkbox" id="c-pred">Mostrar trajetória antes de lançar</label>
+      <label><input type="checkbox" id="c-compl">Comparar com o ângulo complementar</label>
+    </div>
+    <div class="results">
+      <div><span>Tempo de subida tₛ</span><b id="res-ts"></b></div>
+      <div><span>Tempo total 2tₛ</span><b id="res-tt"></b></div>
+      <div><span>Altura máxima hₘₐₓ</span><b id="res-h"></b></div>
+      <div><span>Alcance D</span><b id="res-d"></b></div>
+      <div class="f" id="res-compl"></div>
+    </div>
+  </aside>
+</main>
+
+<section class="below">
+  <div class="card">
+    <h2>Animação da aula (Manim/Python)</h2>
+    <video controls preload="metadata" src="../videos/lancamento-obliquo.mp4"></video>
+  </div>
+  <div class="card">
+    <h2>Resumo</h2>
+    <div class="formula"><small>Decomposição</small>v₀ₓ = v₀·cos θ &nbsp;&nbsp; v₀ᵧ = v₀·sen θ</div>
+    <div class="formula"><small>Tempo de subida (no topo vᵧ = 0)</small>tₛ = v₀·sen θ / g</div>
+    <div class="formula"><small>Altura máxima</small>hₘₐₓ = v₀²·sen²θ / (2g)</div>
+    <div class="formula"><small>Alcance horizontal</small>D = v₀²·sen 2θ / g &nbsp;&nbsp;(máximo em θ = 45°)</div>
+    <h2 style="margin-top:14px">Para investigar com a turma</h2>
+    <ol>
+      <li>Ligue "Posições a cada intervalo de tempo". Por que os pontos ficam igualmente espaçados na horizontal, mas não na vertical?</li>
+      <li>No ponto mais alto, a velocidade é zero? Observe os vetores.</li>
+      <li>Ative "Comparar com o ângulo complementar" e teste 30° e 60°. O que acontece com o alcance? E com a altura?</li>
+      <li>Descubra o ângulo que dá o maior alcance para qualquer v₀.</li>
+      <li>Mude para a Lua: o que muda e o que não muda no formato da trajetória?</li>
+    </ol>
+  </div>
+</section>
+
+<footer style="max-width:1400px;margin:0 auto;padding:0 24px 32px;color:#93a3bb;font-size:13px">Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d=1) => n.toFixed(d).replace('.', ',');
+  const DT_STROBE = 0.2; // s
+
+  const st = { v0:20, th:53, g:10, t:0, running:false, last:null, speed:1 };
+
+  function params(thDeg = st.th) {
+    const th = thDeg * Math.PI / 180;
+    const vx = st.v0 * Math.cos(th), vy0 = st.v0 * Math.sin(th);
+    const ts = vy0 / st.g;
+    return { th, vx, vy0, ts, T: 2*ts, H: vy0*vy0/(2*st.g), D: 2*vx*ts };
+  }
+  const P = t => {
+    const p = params();
+    return { x: p.vx*t, y: p.vy0*t - st.g*t*t/2, vx: p.vx, vy: p.vy0 - st.g*t };
+  };
+
+  // ---------- escala ----------
+  let view;
+  function computeView() {
+    const p = params();
+    let D = p.D, H = p.H;
+    if ($('c-compl').checked) {
+      const q = params(90 - st.th); D = Math.max(D, q.D); H = Math.max(H, q.H);
+    }
+    const W = cv.width, Hc = cv.height;
+    const m = { l: 70, r: 50, t: 50, b: 60 };
+    const s = Math.min((W - m.l - m.r) / (D * 1.08), (Hc - m.t - m.b) / (H * 1.25));
+    view = { s, ox: m.l, oy: Hc - m.b, maxX: D*1.08, maxY: H*1.25 };
+  }
+  const X = x => view.ox + x * view.s;
+  const Y = y => view.oy - y * view.s;
+
+  function niceStep(range) {
+    const raw = range / 8, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+  }
+
+  function arrow(x1, y1, x2, y2, color, w = 4) {
+    const dx = x2-x1, dy = y2-y1, L = Math.hypot(dx, dy);
+    if (L < 2) return;
+    const h = Math.min(14, L*0.35), a = Math.atan2(dy, dx);
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - h*0.7*Math.cos(a), y2 - h*0.7*Math.sin(a)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - h*Math.cos(a - 0.4), y2 - h*Math.sin(a - 0.4));
+    ctx.lineTo(x2 - h*Math.cos(a + 0.4), y2 - h*Math.sin(a + 0.4));
+    ctx.closePath(); ctx.fill();
+  }
+
+  function pathFor(thDeg, color, dash) {
+    const q = params(thDeg);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let i = 0; i <= 200; i++) {
+      const t = q.T * i / 200;
+      const x = q.vx * t, y = q.vy0 * t - st.g * t * t / 2;
+      i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function draw() {
+    const W = cv.width, Hc = cv.height, p = params();
+    ctx.clearRect(0, 0, W, Hc);
+
+    // grade
+    const step = niceStep(Math.max(view.maxX, view.maxY));
+    ctx.font = '14px system-ui'; ctx.fillStyle = '#5d6f8a'; ctx.strokeStyle = '#1a2638'; ctx.lineWidth = 1;
+    for (let x = 0; x <= view.maxX; x += step) {
+      ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), 30); ctx.stroke();
+      ctx.fillText(fmt(x, step < 1 ? 1 : 0), X(x) - 8, Y(0) + 22);
+    }
+    for (let y = step; y <= view.maxY; y += step) {
+      ctx.beginPath(); ctx.moveTo(X(0), Y(y)); ctx.lineTo(W - 30, Y(y)); ctx.stroke();
+      ctx.fillText(fmt(y, step < 1 ? 1 : 0), X(0) - 40, Y(y) + 5);
+    }
+    ctx.fillStyle = '#93a3bb'; ctx.fillText('x (m)', W - 70, Y(0) + 44); ctx.fillText('y (m)', 14, 28);
+
+    // chão e eixos
+    ctx.strokeStyle = '#93a3bb'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(X(0) - 20, Y(0)); ctx.lineTo(W - 20, Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0) + 10); ctx.lineTo(X(0), 24); ctx.stroke();
+
+    // g
+    arrow(W - 60, 40, W - 60, 110, getVar('--g'), 4);
+    ctx.fillStyle = getVar('--g'); ctx.font = 'italic 20px serif'; ctx.fillText('g', W - 48, 82);
+
+    // trajetória prevista / complementar
+    if ($('c-compl').checked && st.th !== 45) pathFor(90 - st.th, '#b48ead', [4, 6]);
+    if ($('c-pred').checked || st.t >= p.T) pathFor(st.th, '#5d6f8a', [8, 6]);
+
+    // rastro percorrido
+    ctx.strokeStyle = '#c8d3e3'; ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.beginPath();
+    const n = 120;
+    for (let i = 0; i <= n; i++) { const q = P(st.t * i / n); i ? ctx.lineTo(X(q.x), Y(q.y)) : ctx.moveTo(X(q.x), Y(q.y)); }
+    ctx.stroke();
+
+    // estroboscópico + projeções
+    const now = P(st.t);
+    if ($('c-strobe').checked || $('c-proj').checked) {
+      for (let tk = 0; tk <= st.t + 1e-9; tk += DT_STROBE) {
+        const q = P(tk);
+        if ($('c-strobe').checked) { ctx.fillStyle = 'rgba(252,98,85,0.45)'; ctx.beginPath(); ctx.arc(X(q.x), Y(q.y), 5, 0, 7); ctx.fill(); }
+        if ($('c-proj').checked) {
+          ctx.fillStyle = getVar('--vx'); ctx.beginPath(); ctx.arc(X(q.x), Y(0), 4, 0, 7); ctx.fill();
+          ctx.fillStyle = getVar('--vy'); ctx.beginPath(); ctx.arc(X(0), Y(q.y), 4, 0, 7); ctx.fill();
+        }
+      }
+    }
+
+    // ângulo inicial
+    if (st.t === 0) {
+      ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(X(0), Y(0), 40, -p.th, 0); ctx.stroke();
+      ctx.fillStyle = '#e6edf7'; ctx.font = 'italic 18px serif';
+      ctx.fillText('θ', X(0) + 46*Math.cos(p.th/2) + 2, Y(0) - 46*Math.sin(p.th/2) + 6);
+    }
+
+    // marcações após o voo
+    if (st.t >= p.ts) {
+      const top = { x: p.vx * p.ts, y: p.H };
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(X(top.x), Y(top.y)); ctx.lineTo(X(top.x), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#e6edf7'; ctx.font = '16px system-ui';
+      ctx.fillText('hₘₐₓ = ' + fmt(p.H) + ' m', X(top.x) + 8, Y(top.y / 2));
+      ctx.fillStyle = getVar('--vy'); ctx.fillText('vᵧ = 0', X(top.x) - 26, Y(top.y) - 34);
+    }
+    if (st.t >= p.T) {
+      ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 1.5;
+      const yb = Y(0) + 34;
+      ctx.beginPath(); ctx.moveTo(X(0), yb - 6); ctx.lineTo(X(0), yb); ctx.lineTo(X(p.D), yb); ctx.lineTo(X(p.D), yb - 6); ctx.stroke();
+      ctx.fillStyle = '#e6edf7'; ctx.font = '16px system-ui';
+      ctx.fillText('D = ' + fmt(p.D) + ' m', X(p.D / 2) - 40, yb + 18);
+    }
+
+    // vetores
+    const k = 5.5 * cv.width / 1200; // px por (m/s)
+    const bx = X(now.x), by = Y(now.y);
+    if ($('c-comp').checked) {
+      arrow(bx, by, bx + now.vx * k, by, getVar('--vx'));
+      arrow(bx, by, bx, by - now.vy * k, getVar('--vy'));
+    }
+    if ($('c-res').checked) arrow(bx, by, bx + now.vx * k, by - now.vy * k, getVar('--v'));
+
+    // bola
+    ctx.fillStyle = '#d9473b'; ctx.beginPath(); ctx.arc(bx, by, 10, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ffb3ab'; ctx.lineWidth = 2; ctx.stroke();
+
+    // leituras
+    $('r-t').textContent = fmt(st.t, 2);
+    $('r-x').textContent = fmt(now.x); $('r-y').textContent = fmt(Math.max(0, now.y));
+    $('r-vx').textContent = fmt(now.vx); $('r-vy').textContent = fmt(now.vy);
+    $('r-v').textContent = fmt(Math.hypot(now.vx, now.vy));
+  }
+
+  const cssCache = {};
+  function getVar(n) { return cssCache[n] ||= getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function updateResults() {
+    const p = params();
+    $('res-ts').textContent = fmt(p.ts, 2) + ' s';
+    $('res-tt').textContent = fmt(p.T, 2) + ' s';
+    $('res-h').textContent = fmt(p.H) + ' m';
+    $('res-d').textContent = fmt(p.D) + ' m';
+    if ($('c-compl').checked) {
+      const q = params(90 - st.th);
+      $('res-compl').textContent = `Ângulo complementar ${90 - st.th}° (roxo): D = ${fmt(q.D)} m, hₘₐₓ = ${fmt(q.H)} m`;
+    } else $('res-compl').textContent = '';
+  }
+
+  function frame(ts) {
+    if (!st.running) return;
+    if (st.last === null) st.last = ts;
+    const dt = (ts - st.last) / 1000 * st.speed; st.last = ts;
+    const T = params().T;
+    st.t = Math.min(T, st.t + dt);
+    draw();
+    if (st.t >= T) { st.running = false; return; }
+    requestAnimationFrame(frame);
+  }
+
+  function reset() { st.running = false; st.t = 0; st.last = null; computeView(); updateResults(); draw(); }
+
+  $('b-play').onclick = () => {
+    if (st.t >= params().T) st.t = 0;
+    if (!st.running) { st.running = true; st.last = null; requestAnimationFrame(frame); }
+  };
+  $('b-pause').onclick = () => { st.running = false; };
+  $('b-reset').onclick = reset;
+
+  $('v0').oninput = e => { st.v0 = +e.target.value; $('o-v0').textContent = st.v0 + ' m/s'; reset(); };
+  $('th').oninput = e => { st.th = +e.target.value; $('o-th').textContent = st.th + '°'; reset(); };
+  $('gsel').onchange = e => { st.g = +e.target.value; reset(); };
+  $('spd').oninput = e => { st.speed = +e.target.value; $('o-spd').textContent = fmt(st.speed) .replace(',0','') + '×'; };
+  ['c-comp','c-res','c-strobe','c-proj','c-pred'].forEach(id => $(id).onchange = draw);
+  $('c-compl').onchange = () => { computeView(); updateResults(); draw(); };
+
+  reset();
+})();
+</script>
+</body>
+</html>
