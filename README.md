@@ -8,6 +8,8 @@ Animações em **Python (Manim)** e simuladores interativos para as aulas de Fí
 
 ```
 manim/                         ← código Python das animações (uma pasta por tema)
+  matematica_instrumental/
+    ciclo_trigonometrico.py
   medidas_fisicas/
     medicoes_cientificas.py
     sistema_internacional.py
@@ -45,6 +47,7 @@ tools/
 |---|---|---|---|
 | Medidas Físicas | Medições Científicas (algarismos significativos, incerteza, ordem de grandeza) | ✅ | ✅ régua virtual com lupa + calculadora de O.G. |
 | Medidas Físicas | Sistema Internacional (SI) — com os prefixos de 2022 | ✅ | ✅ conversor de prefixos + jogo "certo ou errado" |
+| Matemática Instrumental | Ciclo Trigonométrico (sen, cos, tg, sec, cotg, cossec) | ✅ | ✅ ciclo arrastável, ângulos notáveis, gráficos de sen e cos |
 | Cinemática Vetorial | Lançamento Oblíquo | ✅ | ✅ |
 
 ## Marcar uma aula nova como pronta

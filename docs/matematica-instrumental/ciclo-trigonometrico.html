@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclo Trigonométrico — Simulador</title>
+<style>
+  :root{--bg:#0f1724;--panel:#162133;--line:#26344c;--txt:#e6edf7;--muted:#93a3bb;--accent:#ffd166;
+        --sen:#83c167;--cos:#58c4dd;--tg:#f4a261;--sec:#fc6255;--cotg:#e07be0;--cossec:#6c8cff}
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 24px 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;max-width:1350px;margin:0 auto}
+  header a{color:var(--muted);text-decoration:none;font-size:14px}
+  h1{margin:0;font-size:26px}
+  .tag{font-size:13px;color:var(--muted)}
+  main{max-width:1350px;margin:0 auto;padding:10px 24px 20px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+  @media (max-width:1000px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  canvas{width:100%;height:auto;display:block;border-radius:8px;background:#0c1320;touch-action:none;cursor:grab}
+  #graf{cursor:default;margin-top:10px}
+  h2{font-size:18px;margin:0 0 8px}
+  .ctl label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+  .ctl output{color:var(--accent);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .notaveis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+  button{background:#22314a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:14px;cursor:pointer;min-height:38px}
+  button:hover{background:#2b3d5c}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{border:0;border-radius:0;min-height:34px}
+  .seg button.on{background:var(--accent);color:#1a1a1a;font-weight:600}
+  .funcs{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-variant-numeric:tabular-nums;margin-top:6px}
+  .funcs label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+  .funcs input{width:18px;height:18px}
+  .funcs .val{text-align:right;font-size:17px}
+  .funcs .ex{color:var(--muted);font-size:14px;text-align:right;font-family:"Cambria Math","Times New Roman",serif}
+  .ids{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+  .ids div{display:flex;justify-content:space-between;padding:2px 0}
+  .ids b{color:var(--accent)}
+  .quad{margin-top:10px;font-size:14px;color:var(--muted)}
+  .quad b{color:var(--txt)}
+  .chk{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px}
+  section.below{max-width:1350px;margin:0 auto;padding:0 24px 36px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:1000px){section.below{grid-template-columns:1fr}}
+  video{width:100%;border-radius:8px;display:block}
+  table{width:100%;border-collapse:collapse;font-size:16px;font-family:"Cambria Math","Times New Roman",serif}
+  th,td{text-align:center;padding:6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-family:system-ui,sans-serif;font-weight:500;font-size:13px}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  footer{max-width:1350px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html">← Todas as animações</a>
+  <h1>Ciclo Trigonométrico</h1>
+  <span class="tag">Matemática Instrumental · arraste o ponto amarelo pelo ciclo</span>
+</header>
+
+<main>
+  <div class="card">
+    <canvas id="cv" width="1000" height="760" aria-label="Ciclo trigonométrico interativo"></canvas>
+    <canvas id="graf" width="1000" height="260" aria-label="Gráficos de seno e cosseno"></canvas>
+  </div>
+
+  <aside class="card">
+    <div class="ctl">
+      <label for="ang">Ângulo α <output id="o-ang">40°</output></label>
+      <input type="range" id="ang" min="0" max="360" step="1" value="40">
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+      <span style="font-size:14px;color:var(--muted)">Unidade</span>
+      <div class="seg"><button id="u-g" class="on">graus</button><button id="u-r">radianos</button></div>
+    </div>
+    <div class="notaveis" id="notaveis"></div>
+
+    <h2>Funções</h2>
+    <div class="funcs" id="funcs"></div>
+    <label class="chk"><input type="checkbox" id="c-tri">Destacar triângulos semelhantes</label>
+
+    <div class="ids">
+      <div><span>sen²α + cos²α</span><b id="i1"></b></div>
+      <div><span>sec²α − tg²α</span><b id="i2"></b></div>
+      <div><span>cossec²α − cotg²α</span><b id="i3"></b></div>
+    </div>
+    <div class="quad" id="quad"></div>
+  </aside>
+</main>
+
+<section class="below">
+  <div class="card">
+    <h2>Animação da aula (Manim/Python)</h2>
+    <video controls preload="metadata" src="../videos/ciclo-trigonometrico.mp4"></video>
+  </div>
+  <div class="card">
+    <h2>Ângulos notáveis</h2>
+    <table>
+      <thead><tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr></thead>
+      <tbody>
+        <tr><th>sen</th><td>1/2</td><td>√2/2</td><td>√3/2</td></tr>
+        <tr><th>cos</th><td>√3/2</td><td>√2/2</td><td>1/2</td></tr>
+        <tr><th>tg</th><td>√3/3</td><td>1</td><td>√3</td></tr>
+      </tbody>
+    </table>
+    <h2 style="margin-top:14px">Para investigar com a turma</h2>
+    <ol>
+      <li>Em qual ângulo o seno é igual ao cosseno? E a tangente vale quanto aí?</li>
+      <li>Leve α até 90°. O que acontece com a tangente e a secante? Por quê?</li>
+      <li>Em que quadrantes o cosseno é negativo? E a tangente?</li>
+      <li>Compare sen 30° e cos 60°. Repita com outros pares que somam 90°.</li>
+      <li>Por que o seno e o cosseno nunca passam de 1?</li>
+    </ol>
+  </div>
+</section>
+<footer>Prof. Matheus Fagioli · Ciências da Natureza · Rede Estadual de São Paulo</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { sen: css('--sen'), cos: css('--cos'), tg: css('--tg'), sec: css('--sec'), cotg: css('--cotg'), cossec: css('--cossec'), acc: css('--accent') };
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const gf = $('graf'), gx = gf.getContext('2d');
+  const O = { x: 430, y: 400 }, R = 230;
+  const st = { deg: 40, rad: false, drag: false };
+  const F = [
+    ['sen', true], ['cos', true], ['tg', true], ['sec', false], ['cotg', false], ['cossec', false],
+  ];
+  const on = {}; F.forEach(f => on[f[0]] = f[1]);
+  $('funcs').innerHTML = F.map(([n]) => `<label style="color:${C[n]}"><input type="checkbox" data-f="${n}" ${on[n] ? 'checked' : ''}>${n}</label><span class="ex" id="ex-${n}"></span><span class="val" id="v-${n}"></span>`).join('');
+  $('funcs').onchange = e => { const f = e.target.dataset.f; if (f) { on[f] = e.target.checked; draw(); } };
+  $('c-tri').onchange = () => draw();
+
+  const NOT = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330];
+  $('notaveis').innerHTML = NOT.map(a => `<button data-a="${a}">${a}°</button>`).join('');
+  $('notaveis').onclick = e => { const b = e.target.closest('button'); if (b) setAng(+b.dataset.a); };
+
+  const fmt = (v, d = 3) => (Math.abs(v) < 5e-10 ? 0 : v).toFixed(d).replace('.', ',');
+  const radStr = d => {
+    const map = { 0: '0', 30: 'π/6', 45: 'π/4', 60: 'π/3', 90: 'π/2', 120: '2π/3', 135: '3π/4', 150: '5π/6', 180: 'π', 210: '7π/6', 225: '5π/4', 240: '4π/3', 270: '3π/2', 300: '5π/3', 315: '7π/4', 330: '11π/6', 360: '2π' };
+    return map[d] || fmt(d * Math.PI / 180, 2) + ' rad';
+  };
+
+  function exato(d) {
+    const r = ((d % 360) + 360) % 360;
+    const ref = r <= 90 ? r : r <= 180 ? 180 - r : r <= 270 ? r - 180 : 360 - r;
+    const tab = { 0: ['0', '1', '0'], 30: ['1/2', '√3/2', '√3/3'], 45: ['√2/2', '√2/2', '1'], 60: ['√3/2', '1/2', '√3'], 90: ['1', '0', '∄'] };
+    if (!(ref in tab)) return null;
+    const sS = Math.sign(Math.round(Math.sin(r * Math.PI / 180) * 1e9)), sC = Math.sign(Math.round(Math.cos(r * Math.PI / 180) * 1e9));
+    const s = (sig, v) => v === '0' ? '0' : v === '∄' ? '∄' : (sig < 0 ? '−' : '') + v;
+    return { sen: s(sS, tab[ref][0]), cos: s(sC, tab[ref][1]), tg: tab[ref][2] === '∄' ? '∄' : s(sS * sC, tab[ref][2]) };
+  }
+
+  function setAng(d) {
+    st.deg = ((d % 360) + 360) % 360; if (d === 360) st.deg = 360;
+    $('ang').value = Math.round(st.deg);
+    $('o-ang').textContent = st.rad ? radStr(Math.round(st.deg)) : Math.round(st.deg) + '°';
+    draw();
+  }
+  $('ang').oninput = e => setAng(+e.target.value);
+  $('u-g').onclick = () => { st.rad = false; $('u-g').classList.add('on'); $('u-r').classList.remove('on'); setAng(st.deg); };
+  $('u-r').onclick = () => { st.rad = true; $('u-r').classList.add('on'); $('u-g').classList.remove('on'); setAng(st.deg); };
+
+  function seg(x1, y1, x2, y2, c, w = 5, dash) {
+    ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round';
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  }
+  function label(t, x, y, c, al = 'center', fundo = false) {
+    ctx.font = 'italic 22px "Cambria Math","Times New Roman",serif'; ctx.textAlign = al;
+    if (fundo) { const w = ctx.measureText(t).width + 10, x0 = al === 'center' ? x - w / 2 : x - 5; ctx.fillStyle = 'rgba(12,19,32,0.85)'; ctx.fillRect(x0, y - 20, w, 26); }
+    ctx.fillStyle = c; ctx.fillText(t, x, y);
+  }
+  function poly(pts, c) { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); }
+
+  function draw() {
+    const a = st.deg * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    // quadrantes
+    ctx.font = '15px system-ui'; ctx.fillStyle = '#3c4c66'; ctx.textAlign = 'center';
+    ctx.fillText('1º quadrante', O.x + 150, O.y - 260); ctx.fillText('2º quadrante', O.x - 150, O.y - 260);
+    ctx.fillText('3º quadrante', O.x - 150, O.y + 280); ctx.fillText('4º quadrante', O.x + 150, O.y + 280);
+    // eixos e círculo
+    seg(O.x - R - 60, O.y, W - 30, O.y, '#93a3bb', 1.5); seg(O.x, H - 20, O.x, 20, '#93a3bb', 1.5);
+    ctx.fillStyle = 'rgba(26,38,56,0.7)'; ctx.beginPath(); ctx.arc(O.x, O.y, R, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#e6edf7'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#93a3bb'; ctx.font = '15px system-ui';
+    [[1, 0, '1', 14, 20], [-1, 0, '−1', -18, 20], [0, 1, '1', -14, -8], [0, -1, '−1', -18, 22]].forEach(([x, y, t, dx, dy]) => ctx.fillText(t, O.x + x * R + dx, O.y - y * R + dy));
+
+    const P = [O.x + R * c, O.y - R * s];
+    const T = Math.abs(c) > 1e-6 ? [O.x + R, O.y - R * s / c] : null;
+    const Cp = Math.abs(s) > 1e-6 ? [O.x + R * c / s, O.y - R] : null;
+
+    // retas tangente e cotangente
+    if (on.tg || on.sec) seg(O.x + R, H - 10, O.x + R, 10, 'rgba(244,162,97,0.35)', 1.5);
+    if (on.cotg || on.cossec) seg(10, O.y - R, W - 10, O.y - R, 'rgba(224,123,224,0.35)', 1.5);
+
+    if ($('c-tri').checked) {
+      poly([[O.x, O.y], [P[0], O.y], P], 'rgba(131,193,103,0.22)');
+      if (T && (on.tg || on.sec)) poly([[O.x, O.y], [O.x + R, O.y], T], 'rgba(244,162,97,0.16)');
+      if (Cp && (on.cotg || on.cossec)) poly([[O.x, O.y], [O.x, O.y - R], Cp], 'rgba(224,123,224,0.16)');
+    }
+
+    // ângulo
+    ctx.strokeStyle = C.acc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(O.x, O.y, 42, 0, -a, true); ctx.stroke();
+    label('α', O.x + 62 * Math.cos(a / 2), O.y - 62 * Math.sin(a / 2) + 7, C.acc);
+
+    // rótulo ao lado de um segmento, deslocado na direção perpendicular (lado = +1 ou -1)
+    const along = (A, B, f, lado, dist) => {
+      const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+      return [A[0] + dx * f + lado * (-dy / L) * dist, A[1] + dy * f + lado * (dx / L) * dist + 7];
+    };
+    const ladoSec = c * s >= 0 ? 1 : -1;
+    if (on.sec && T) { seg(O.x, O.y, T[0], T[1], C.sec, 4); const q = along([O.x, O.y], T, 0.5 * (1 + R / Math.hypot(T[0] - O.x, T[1] - O.y)), -ladoSec, 22); label('sec', q[0], q[1], C.sec, 'center', true); }
+    if (on.cossec && Cp) { seg(O.x, O.y, Cp[0], Cp[1], C.cossec, 4); const q = along([O.x, O.y], Cp, 0.5 * (1 + R / Math.hypot(Cp[0] - O.x, Cp[1] - O.y)), -ladoSec, 30); label('cossec', q[0], q[1], C.cossec, 'center', true); }
+    seg(O.x, O.y, P[0], P[1], '#e6edf7', 3);
+    if (on.cos) { seg(O.x, O.y, P[0], O.y, C.cos, 7); label('cos', (O.x + P[0]) / 2, O.y + (s >= 0 ? 28 : -14), C.cos); }
+    if (on.sen) {
+      seg(P[0], O.y, P[0], P[1], C.sen, 7); seg(P[0], P[1], O.x, P[1], C.sen, 1.5, [5, 5]);
+      seg(O.x, O.y, O.x, P[1], C.sen, 5);
+      label('sen', P[0] + (c >= 0 ? -28 : 28), (O.y + P[1]) / 2 + 6, C.sen);
+    }
+    if (on.tg && T) { seg(O.x + R, O.y, T[0], T[1], C.tg, 7); label('tg', O.x + R + 26, (O.y + T[1]) / 2 + 6, C.tg, 'left'); }
+    if (on.cotg && Cp) { seg(O.x, O.y - R, Cp[0], Cp[1], C.cotg, 7); label('cotg', (O.x + Cp[0]) / 2, O.y - R - 14, C.cotg); }
+
+    ctx.fillStyle = C.acc; ctx.beginPath(); ctx.arc(P[0], P[1], 11, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2; ctx.stroke();
+
+    // valores
+    const vals = { sen: s, cos: c, tg: Math.abs(c) > 1e-9 ? s / c : NaN, sec: Math.abs(c) > 1e-9 ? 1 / c : NaN, cotg: Math.abs(s) > 1e-9 ? c / s : NaN, cossec: Math.abs(s) > 1e-9 ? 1 / s : NaN };
+    const ex = Number.isInteger(st.deg) ? exato(st.deg) : null;
+    F.forEach(([n]) => {
+      const v = vals[n];
+      $('v-' + n).textContent = isFinite(v) ? fmt(v) : 'não existe';
+      $('ex-' + n).textContent = ex && ex[n] && ex[n] !== '∄' && !/^−?[01]$/.test(ex[n]) ? '= ' + ex[n] : '';
+    });
+    $('i1').textContent = fmt(s * s + c * c, 4);
+    $('i2').textContent = isFinite(vals.sec) ? fmt(vals.sec ** 2 - vals.tg ** 2, 4) : '—';
+    $('i3').textContent = isFinite(vals.cossec) ? fmt(vals.cossec ** 2 - vals.cotg ** 2, 4) : '—';
+    const d = st.deg % 360;
+    const q = d === 0 || d === 90 || d === 180 || d === 270 ? 'sobre um eixo' : d < 90 ? '1º quadrante' : d < 180 ? '2º quadrante' : d < 270 ? '3º quadrante' : '4º quadrante';
+    const sg = v => !isFinite(v) ? '∄' : Math.abs(v) < 1e-9 ? '0' : v > 0 ? '+' : '−';
+    $('quad').innerHTML = `<b>${q}</b> · sinais: sen ${sg(s)} · cos ${sg(c)} · tg ${sg(vals.tg)}`;
+    drawGraf(a);
+  }
+
+  function drawGraf(a) {
+    const W = gf.width, H = gf.height, L = 60, Rr = W - 20, Y0 = H / 2, A = 95;
+    gx.clearRect(0, 0, W, H);
+    const X = t => L + (Rr - L) * t / (2 * Math.PI);
+    gx.strokeStyle = '#26344c'; gx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) { gx.beginPath(); gx.moveTo(X(k * Math.PI / 2), 10); gx.lineTo(X(k * Math.PI / 2), H - 22); gx.stroke(); }
+    gx.strokeStyle = '#93a3bb'; gx.beginPath(); gx.moveTo(L, Y0); gx.lineTo(Rr, Y0); gx.stroke();
+    gx.fillStyle = '#93a3bb'; gx.font = '14px system-ui'; gx.textAlign = 'center';
+    ['0', '90°', '180°', '270°', '360°'].forEach((t, k) => gx.fillText(st.rad ? ['0', 'π/2', 'π', '3π/2', '2π'][k] : t, X(k * Math.PI / 2), H - 6));
+    gx.textAlign = 'right'; gx.fillText('1', L - 8, Y0 - A + 5); gx.fillText('−1', L - 8, Y0 + A + 5);
+    [['sen', Math.sin], ['cos', Math.cos]].forEach(([n, f]) => {
+      if (!on[n]) return;
+      gx.strokeStyle = C[n]; gx.globalAlpha = 0.35; gx.lineWidth = 2; gx.beginPath();
+      for (let i = 0; i <= 360; i++) { const t = i * Math.PI / 180; i ? gx.lineTo(X(t), Y0 - A * f(t)) : gx.moveTo(X(t), Y0 - A * f(t)); }
+      gx.stroke(); gx.globalAlpha = 1; gx.lineWidth = 3.5; gx.beginPath();
+      for (let i = 0; i <= st.deg; i++) { const t = i * Math.PI / 180; i ? gx.lineTo(X(t), Y0 - A * f(t)) : gx.moveTo(X(t), Y0 - A * f(t)); }
+      gx.stroke();
+      gx.fillStyle = C[n]; gx.beginPath(); gx.arc(X(a), Y0 - A * f(a), 6, 0, 7); gx.fill();
+    });
+    gx.fillStyle = C.sen; gx.textAlign = 'left'; gx.font = 'italic 18px serif';
+    if (on.sen) gx.fillText('sen α', L + 6, 24);
+    gx.fillStyle = C.cos; if (on.cos) gx.fillText('cos α', L + 70, 24);
+  }
+
+  // arrastar o ponto
+  function angFromEvent(e) {
+    const r = cv.getBoundingClientRect();
+    const x = (e.clientX - r.left) * cv.width / r.width - O.x, y = O.y - (e.clientY - r.top) * cv.height / r.height;
+    let d = Math.atan2(y, x) * 180 / Math.PI; if (d < 0) d += 360;
+    return Math.round(d);
+  }
+  cv.addEventListener('pointerdown', e => { st.drag = true; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; setAng(angFromEvent(e)); });
+  cv.addEventListener('pointermove', e => { if (st.drag) setAng(angFromEvent(e)); });
+  cv.addEventListener('pointerup', () => { st.drag = false; cv.style.cursor = 'grab'; });
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setAng(st.deg + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setAng(st.deg - 1 < 0 ? 359 : st.deg - 1);
+  });
+
+  setAng(40);
+}
+</script>
+</body>
+</html>
