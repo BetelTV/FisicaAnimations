@@ -6,6 +6,9 @@ Renderizar:
     manim -qh manim/matematica_instrumental/ciclo_trigonometrico.py CicloTrigonometrico
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 import numpy as np
 
 FUNDO = "#0f1724"
@@ -39,7 +42,7 @@ def ponto(a):
     return CENTRO + R * np.array([np.cos(a), np.sin(a), 0])
 
 
-class CicloTrigonometrico(Scene):
+class CicloTrigonometrico(Ritmo, Scene):
     def construct(self):
         self.camera.background_color = FUNDO
 
@@ -79,8 +82,8 @@ class CicloTrigonometrico(Scene):
         t_peq = Polygon([0.8, -1.5, 0], [2.6, -1.5, 0], [2.6, -0.3, 0], color=C_COS)
         t_gr = Polygon([0.8, -1.5, 0], [5.6, -1.5, 0], [5.6, 1.7, 0], color=AMARELO)
         sem = M(r"\frac{a}{A} = \frac{b}{B} = \frac{c}{C}", font_size=44).move_to([3.3, 2.2, 0])
-        lab_sem = Text("Semelhança (mesmos ângulos → lados proporcionais)", font_size=20,
-                       color=GREY_B).next_to(sem, DOWN, buff=0.15)
+        lab_sem = Text("Semelhança: mesmos ângulos → lados proporcionais", font_size=22,
+                       color=GREY_B).move_to([0, -2.45, 0])
         self.play(Create(tri), Create(ang_r), Write(la), Write(lb), Write(lc))
         self.play(FadeIn(lab_pit), Write(pit))
         self.play(Create(t_gr), Create(t_peq))
@@ -131,7 +134,7 @@ class CicloTrigonometrico(Scene):
         painel_x = 1.9
         d1 = M(r"1^2 = \sen^2\alpha + \cos^2\alpha", font_size=40)
         d1b = Text("(Pitágoras no triângulo do ciclo)", font_size=20, color=GREY_B)
-        bloco1 = VGroup(d1, d1b).arrange(DOWN, buff=0.12).move_to([painel_x + 1.4, 2.1, 0])
+        bloco1 = VGroup(d1, d1b).arrange(DOWN, buff=0.32).move_to([painel_x + 1.4, 2.1, 0])
         res1 = M(r"\sen^2\alpha + \cos^2\alpha = 1", font_size=44, color=AMARELO).move_to(d1)
         self.play(Write(d1), FadeIn(d1b))
         self.wait(0.6)
@@ -167,8 +170,7 @@ class CicloTrigonometrico(Scene):
         self.play(Create(seg_sec))
         self.play(Create(seg_tg))
         l_tg = M(r"\tg\alpha", color=C_TG, font_size=30).next_to(seg_tg, RIGHT, buff=0.1)
-        l_sec = M(r"\sec\alpha", color=C_SEC, font_size=30).move_to(
-            CENTRO + 0.8 * (T() - CENTRO) + UL * 0.3)
+        l_sec = M(r"\sec\alpha", color=C_SEC, font_size=30).next_to(T(), UL, buff=0.12)
         self.play(Write(l_tg), Write(l_sec))
 
         tri_peq = always_redraw(lambda: Polygon(CENTRO, CENTRO + RIGHT * R * np.cos(a()), ponto(a()),
@@ -220,7 +222,7 @@ class CicloTrigonometrico(Scene):
         self.play(Create(seg_cossec))
         self.play(Create(seg_cot))
         l_cot = M(r"\cotg\alpha", color=C_COTG, font_size=30).next_to(seg_cot, UP, buff=0.12)
-        l_csc = M(r"\cossec\alpha", color=C_COSSEC, font_size=28).move_to(CENTRO + 0.45 * (Cp() - CENTRO) + UL * 0.35)
+        l_csc = M(r"\cossec\alpha", color=C_COSSEC, font_size=28).next_to(CENTRO + 0.86 * (Cp() - CENTRO), RIGHT, buff=0.12)
         self.play(Write(l_cot), Write(l_csc))
 
         tri_cot = always_redraw(lambda: Polygon(CENTRO, CENTRO + UP * R, Cp(), stroke_width=0,

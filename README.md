@@ -39,6 +39,32 @@ tools/
    - `-qh` → 1080p (para projetar em sala)
 3. O vídeo sai em `media/videos/...`. Copie para `docs/videos/` e faça o commit.
 
+## Ritmo dos vídeos
+
+Todas as cenas usam `manim/comum.py`, que deixa as animações mais lentas e põe uma pausa curta depois de cada passo.
+Dá para ajustar sem mexer no código:
+
+```
+RITMO=1.6 PAUSA=0.6 manim -qh manim/.../arquivo.py Cena   (padrão: ritmo de sala de aula)
+RITMO=2   PAUSA=1   manim -qh manim/.../arquivo.py Cena   (ainda mais devagar)
+RITMO=1   PAUSA=0   manim -ql manim/.../arquivo.py Cena   (rápido, só para testar)
+```
+
+No Windows (PowerShell): `$env:RITMO="2"; $env:PAUSA="1"; manim -qh ...`
+
+Nas páginas, cada vídeo também tem botões de velocidade (0,5× a 1,25×) e tela cheia.
+
+## Verificador de sobreposição
+
+Antes de publicar um vídeo novo, rode:
+
+```
+CHECAR=1 RITMO=1 PAUSA=0 manim -ql manim/.../arquivo.py Cena
+```
+
+O relatório sai em `checagem/<Cena>.txt` e lista cada momento em que um texto encosta em outro texto,
+fica em cima de uma linha ou de um objeto da animação, ou sai da tela.
+
 ## Publicar no GitHub Pages
 
 *Settings → Pages → Source: Deploy from a branch → Branch: `main` / pasta `/docs`.*

@@ -6,6 +6,9 @@ Renderizar:
     manim -qh manim/matematica_instrumental/grandezas_escalares_vetoriais.py GrandezasEscalaresVetoriais
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 import numpy as np
 
 FUNDO = "#0f1724"
@@ -17,7 +20,7 @@ AMARELO = "#ffd166"
 MESA = "#2f7d4f"
 
 
-class GrandezasEscalaresVetoriais(Scene):
+class GrandezasEscalaresVetoriais(Ritmo, Scene):
     def construct(self):
         self.camera.background_color = FUNDO
 
@@ -56,7 +59,7 @@ class GrandezasEscalaresVetoriais(Scene):
         self.play(Write(leitura))
         self.play(GrowFromCenter(b_num), GrowFromCenter(b_un), FadeIn(t_num), FadeIn(t_un))
         frase = Text("Bastam um número e uma unidade\npara ficarem perfeitamente caracterizadas.",
-                     font_size=24, color=GREY_A, line_spacing=1.2).move_to([-1.2, -1.4, 0])
+                     font_size=24, color=GREY_A, line_spacing=1.2).move_to([0.3, -1.8, 0])
         self.play(FadeIn(frase))
         exemplos = ["Temperatura", "Massa", "Tempo", "Energia", "Trabalho", "Potência",
                     "Volume", "Área", "Densidade", "Pressão", "Carga elétrica", "Potencial elétrico"]
@@ -133,7 +136,7 @@ class GrandezasEscalaresVetoriais(Scene):
         self.wait(1)
         self.play(FadeOut(pergunta), FadeOut(lab_dir))
         self.play(ang.animate.set_value(0), run_time=1.0)
-        p3 = Text("Mesma direção e intensidade...", font_size=24, color=AMARELO).move_to([4.6, 0.2, 0])
+        p3 = Text("Mesma direção e\nmesma intensidade...", font_size=24, color=AMARELO, line_spacing=1.1).move_to([4.6, 0.2, 0])
         self.play(FadeIn(p3))
         self.play(sent.animate.set_value(-1), run_time=1.2)
         lab_sen = Text("...mas mudou o SENTIDO\n(para onde aponta a seta)", font_size=24, color=AZUL, line_spacing=1.1).move_to([4.6, -0.9, 0])
@@ -153,21 +156,23 @@ class GrandezasEscalaresVetoriais(Scene):
         # ================= ANATOMIA E NOTAÇÃO =================
         sec = Text("O vetor", font_size=34, color=LARANJA).to_edge(UP, buff=0.35)
         self.play(FadeIn(sec))
-        A0 = np.array([-5.2, -0.6, 0])
-        A1 = A0 + np.array([4.2, 2.0, 0])
+        A0 = np.array([-4.7, -0.9, 0])
+        A1 = A0 + np.array([4.0, 1.9, 0])
         dvec = (A1 - A0) / np.linalg.norm(A1 - A0)
-        suporte = DashedLine(A0 - dvec * 1.0, A1 + dvec * 1.0, color=GREY_B)
+        n_cima = np.array([-dvec[1], dvec[0], 0])      # normal para cima/esquerda
+        n_baixo = -n_cima
+        suporte = DashedLine(A0 - dvec * 0.6, A1 + dvec * 0.6, color=GREY_B)
         vet = Arrow(A0, A1, buff=0, color=AMARELO, stroke_width=8, max_tip_length_to_length_ratio=0.12)
-        nome = MathTex(r"\vec F", color=AMARELO, font_size=48).move_to((A0 + A1) / 2 + np.array([-0.35, 0.55, 0]))
+        nome = MathTex(r"\vec F", color=AMARELO, font_size=48).move_to(A0 + 0.35 * (A1 - A0) + n_cima * 0.5)
         self.play(Create(suporte), GrowArrow(vet), Write(nome))
         rot = VGroup(
-            Text("origem", font_size=22).next_to(A0, UP, buff=0.25).shift(LEFT * 0.3),
-            Text("extremidade", font_size=22).next_to(A1, DR, buff=0.15),
-            Text("reta suporte = direção", font_size=22, color=VERDE).next_to(suporte.get_start(), DOWN, buff=0.25).shift(RIGHT * 1.3),
-            Text("ponta da seta = sentido", font_size=22, color=AZUL).next_to(A1, UP, buff=0.35).shift(LEFT * 0.6),
+            Text("origem", font_size=24).next_to(A0 - dvec * 0.6, LEFT, buff=0.15),
+            Text("extremidade", font_size=24).next_to(A1 + dvec * 0.6, RIGHT, buff=0.15),
+            Text("reta suporte = direção", font_size=24, color=VERDE).next_to(A0 - dvec * 0.6, DOWN, buff=0.55).shift(RIGHT * 0.6),
+            Text("ponta da seta = sentido", font_size=24, color=AZUL).move_to(A1 + n_cima * 0.85 + LEFT * 1.4),
         )
-        bra = BraceBetweenPoints(A0, A1, direction=np.array([dvec[1], -dvec[0], 0]), color=GREY_B)
-        t_mod = Text("tamanho ∝ intensidade", font_size=22, color=AMARELO).next_to(bra.get_center(), DR, buff=0.25)
+        bra = BraceBetweenPoints(A0, A1, direction=n_baixo, color=GREY_B)
+        t_mod = Text("tamanho ∝ intensidade", font_size=24, color=AMARELO).move_to(bra.get_center() + n_baixo * 0.6 + RIGHT * 1.6)
         for r in rot:
             self.play(FadeIn(r), run_time=0.6)
         self.play(GrowFromCenter(bra), FadeIn(t_mod))
@@ -176,7 +181,7 @@ class GrandezasEscalaresVetoriais(Scene):
         notas = VGroup(
             Text("Representação do módulo:", font_size=24, color=GREY_A),
             MathTex(r"|\vec F| = 35\,\text{N}", r"\quad \text{ou} \quad", r"F = 35\,\text{N}", font_size=44),
-        ).arrange(DOWN, buff=0.25).move_to([3.6, 0.6, 0])
+        ).arrange(DOWN, buff=0.25).move_to([3.9, -0.1, 0])
         self.play(FadeIn(notas[0]), Write(notas[1]))
         errado = MathTex(r"\vec F = 35\,\text{N}", font_size=44, color=VERMELHO).next_to(notas, DOWN, buff=0.6)
         risco = Cross(errado, stroke_color=VERMELHO, stroke_width=5, scale_factor=0.8)
@@ -201,7 +206,7 @@ class GrandezasEscalaresVetoriais(Scene):
         col_v = VGroup(Text("Vetoriais", font_size=28, color=LARANJA, weight=BOLD))
         col_e.move_to([-3.4, 0.3, 0])
         col_v.move_to([3.4, 0.3, 0])
-        linha = Line([0, 0.6, 0], [0, -3.6, 0], color=GREY_D)
+        linha = Line([0, 0.6, 0], [0, -2.5, 0], color=GREY_D)
         self.play(FadeIn(col_e), FadeIn(col_v), Create(linha))
 
         itens = [("massa", "e"), ("força", "v"), ("tempo", "e"), ("velocidade", "v"), ("energia", "e"),
@@ -210,7 +215,7 @@ class GrandezasEscalaresVetoriais(Scene):
                  ("campo magnético", "v")]
         pos = {"e": 0, "v": 0}
         for nome_i, tipo in itens:
-            card = Text(nome_i, font_size=22).move_to([0, -0.2, 0])
+            card = Text(nome_i, font_size=22).move_to([0, -2.95, 0])
             card_bg = SurroundingRectangle(card, color=AZUL if tipo == "e" else LARANJA, buff=0.08, corner_radius=0.06)
             g = VGroup(card_bg, card)
             self.play(FadeIn(g, scale=1.2), run_time=0.25)

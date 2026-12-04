@@ -10,6 +10,9 @@ Valores do exemplo: v0 = 20 m/s, θ = 53° (cos = 0,6; sen = 0,8), g = 10 m/s²
     v0x = 12 m/s, v0y = 16 m/s, ts = 1,6 s, hmáx = 12,8 m, D = 38,4 m
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 import numpy as np
 
 # "sen" em vez de "sin" (notação brasileira) já está escrito nas fórmulas com \operatorname{sen}
@@ -24,9 +27,9 @@ HMAX = V0Y**2 / (2 * G)
 D = 2 * V0X * TS
 
 # ---------- escala da tela ----------
-ORIGEM = np.array([-5.6, -2.3, 0])
-ESC = 0.24                   # 1 m -> 0,24 unidade de tela
-K_VET = 0.10                # 1 m/s -> 0,085 unidade (tamanho dos vetores)
+ORIGEM = np.array([-6.0, -2.4, 0])
+ESC = 0.19                   # 1 m -> 0,19 unidade de tela (trajetória fica à esquerda; textos à direita)
+K_VET = 0.085                # 1 m/s -> 0,085 unidade (tamanho dos vetores)
 
 COR_VX = BLUE_C
 COR_VY = GREEN_C
@@ -52,7 +55,7 @@ def seta(inicio, vetor, cor):
                  stroke_width=5, max_tip_length_to_length_ratio=0.25)
 
 
-class LancamentoObliquo(Scene):
+class LancamentoObliquo(Ritmo, Scene):
     def construct(self):
         self.camera.background_color = "#0f1724"
 
@@ -64,11 +67,11 @@ class LancamentoObliquo(Scene):
         self.play(titulo.animate.scale(0.6).to_corner(UL), FadeOut(sub))
 
         # ---------- 2. Cenário ----------
-        chao = Line(ORIGEM + LEFT * 0.4, ORIGEM + RIGHT * (ESC * D + 1.0), color=GREY_B)
+        chao = Line(ORIGEM + LEFT * 0.4, ORIGEM + RIGHT * (ESC * D + 0.6), color=GREY_B)
         hachura = VGroup(*[
             Line(ORIGEM + RIGHT * (x), ORIGEM + RIGHT * (x - 0.25) + DOWN * 0.25,
                  color=GREY_D, stroke_width=2)
-            for x in np.arange(-0.2, ESC * D + 1.0, 0.3)
+            for x in np.arange(-0.2, ESC * D + 0.6, 0.3)
         ])
         eixo_y = Arrow(ORIGEM + DOWN * 0.1, ORIGEM + UP * (ESC * HMAX + 1.3),
                        buff=0, color=GREY_B, stroke_width=3)
@@ -118,8 +121,8 @@ class LancamentoObliquo(Scene):
 
         # Ideia central: dois movimentos independentes
         ideia = VGroup(
-            Text("Horizontal: M.U.  (vₓ constante)", font_size=21, color=COR_VX),
-            Text("Vertical: M.U.V.  (aceleração = g)", font_size=21, color=COR_VY),
+            Text("Horizontal: M.U.  (vₓ constante)", font_size=24, color=COR_VX),
+            Text("Vertical: M.U.V.  (aceleração = g)", font_size=24, color=COR_VY),
         ).arrange(DOWN, aligned_edge=RIGHT).next_to(caixa_decomp, DOWN, buff=0.3, aligned_edge=RIGHT)
         self.play(FadeIn(ideia[0], shift=LEFT * 0.3))
         self.play(FadeIn(ideia[1], shift=LEFT * 0.3))
@@ -138,13 +141,13 @@ class LancamentoObliquo(Scene):
 
         relogio = always_redraw(lambda: MathTex(
             rf"t = {t.get_value():.2f}\,\text{{s}}".replace(".", "{,}"),
-            font_size=36).to_corner(DL).shift(UP * 0.0 + RIGHT * 0.2))
+            font_size=36).move_to([3.3, -0.35, 0], aligned_edge=LEFT))
         painel_vy = always_redraw(lambda: MathTex(
             rf"v_y = {vy(t.get_value()):+.1f}\,\text{{m/s}}".replace(".", "{,}"),
-            color=COR_VY, font_size=34).next_to(relogio, RIGHT, buff=0.6))
+            color=COR_VY, font_size=34).move_to([3.3, -1.0, 0], aligned_edge=LEFT))
         painel_vx = always_redraw(lambda: MathTex(
             rf"v_x = {V0X:.1f}\,\text{{m/s}}".replace(".", "{,}"),
-            color=COR_VX, font_size=34).next_to(painel_vy, RIGHT, buff=0.6))
+            color=COR_VX, font_size=34).move_to([3.3, -1.65, 0], aligned_edge=LEFT))
 
         trajetoria = ParametricFunction(pos, t_range=[0, 2 * TS], color=GREY_B)
         trajetoria = DashedVMobject(trajetoria, num_dashes=60)
@@ -217,7 +220,7 @@ class LancamentoObliquo(Scene):
             self.play(Write(f[1]), run_time=1.8)
             self.wait(0.6)
 
-        caixa_d = SurroundingRectangle(f_d[1][0][-11:], color=YELLOW, buff=0.1)
+        caixa_d = SurroundingRectangle(f_d[1][0][-10:], color=YELLOW, buff=0.1)
         self.play(Create(caixa_d))
 
         # ---------- 6. Exemplo numérico ----------

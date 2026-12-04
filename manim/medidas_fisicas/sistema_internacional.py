@@ -7,6 +7,9 @@ Renderizar:
     manim -qh manim/medidas_fisicas/sistema_internacional.py SistemaInternacional
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 
 FUNDO = "#0f1724"
 AZUL = "#58c4dd"
@@ -15,17 +18,20 @@ AMARELO = "#ffd166"
 VERMELHO = "#fc6255"
 
 
-def cartao(grandeza, unidade, simbolo, cor=AZUL, largura=3.9):
-    caixa = RoundedRectangle(width=largura, height=1.05, corner_radius=0.12,
+def cartao(grandeza, unidade, simbolo, cor=AZUL, largura=6.3):
+    """Cartão largo: símbolo grande | nome da unidade | grandeza (letras legíveis)."""
+    caixa = RoundedRectangle(width=largura, height=0.92, corner_radius=0.12,
                              fill_color="#162133", fill_opacity=1, stroke_color=cor, stroke_width=2)
-    simb = Text(simbolo, font_size=34, color=cor, weight=BOLD)
-    nome = Text(unidade, font_size=22)
-    gr = Text(grandeza, font_size=17, color=GREY_B)
-    textos = VGroup(nome, gr).arrange(DOWN, aligned_edge=LEFT, buff=0.08)
-    conteudo = VGroup(simb, textos).arrange(RIGHT, buff=0.3)
-    if conteudo.width > largura - 0.3:
-        conteudo.scale_to_fit_width(largura - 0.3)
-    conteudo.move_to(caixa)
+    simb = Text(simbolo, font_size=36, color=cor, weight=BOLD)
+    nome = Text(unidade, font_size=28)
+    gr = Text(grandeza, font_size=22, color=GREY_B)
+    simb.move_to(caixa.get_left() + RIGHT * 0.75)
+    nome.next_to(caixa.get_left(), RIGHT, buff=1.5)
+    gr.next_to(nome, RIGHT, buff=0.35).align_to(nome, DOWN)
+    conteudo = VGroup(simb, nome, gr)
+    if gr.get_right()[0] > caixa.get_right()[0] - 0.2:
+        excesso = gr.get_right()[0] - (caixa.get_right()[0] - 0.2)
+        gr.scale((gr.width - excesso) / gr.width, about_edge=LEFT)
     return VGroup(caixa, conteudo)
 
 
@@ -39,7 +45,7 @@ def certo_errado(errado, certo, motivo):
     return VGroup(linha, m)
 
 
-class SistemaInternacional(Scene):
+class SistemaInternacional(Ritmo, Scene):
     def construct(self):
         self.camera.background_color = FUNDO
 
@@ -58,15 +64,15 @@ class SistemaInternacional(Scene):
         self.play(FadeIn(sub))
         fund = [
             ("Comprimento", "metro", "m"), ("Massa", "quilograma", "kg"), ("Tempo", "segundo", "s"),
-            ("Corrente elétrica", "ampère", "A"), ("Temperatura termodinâmica", "kelvin", "K"),
+            ("Corrente elétrica", "ampère", "A"), ("Temperatura", "kelvin", "K"),
             ("Intensidade luminosa", "candela", "cd"), ("Quantidade de matéria", "mol", "mol"),
         ]
         cards = VGroup(*[cartao(*f) for f in fund])
-        linha1 = VGroup(*cards[:4]).arrange(RIGHT, buff=0.25)
-        linha2 = VGroup(*cards[4:]).arrange(RIGHT, buff=0.25)
-        grade = VGroup(linha1, linha2).arrange(DOWN, buff=0.3).next_to(sub, DOWN, buff=0.4)
-        if grade.width > 13.5:
-            grade.scale_to_fit_width(13.5)
+        col1 = VGroup(*cards[:4]).arrange(DOWN, buff=0.2)
+        col2 = VGroup(*cards[4:]).arrange(DOWN, buff=0.2)
+        grade = VGroup(col1, col2).arrange(RIGHT, buff=0.35, aligned_edge=UP).next_to(sub, DOWN, buff=0.35)
+        if grade.width > 13.4:
+            grade.scale_to_fit_width(13.4)
         self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.3) for c in cards], lag_ratio=0.18), run_time=3)
         obs = Text("Todas as outras unidades são construídas a partir destas.", font_size=22,
                    color=GREY_A).to_edge(DOWN, buff=0.5)
@@ -80,7 +86,7 @@ class SistemaInternacional(Scene):
                   *[FadeOut(c) for c in cards[:3]])
         base = VGroup(m_card, kg_card, s_card)
         for c in base:
-            c.scale(0.75)
+            c.scale(0.58)
         base.arrange(RIGHT, buff=0.4).next_to(sub, DOWN, buff=0.35)
         self.play(FadeIn(base))
 

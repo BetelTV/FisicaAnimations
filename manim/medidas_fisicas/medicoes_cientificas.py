@@ -6,6 +6,9 @@ Renderizar:
     manim -qh manim/medidas_fisicas/medicoes_cientificas.py MedicoesCientificas
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 import numpy as np
 
 FUNDO = "#0f1724"
@@ -48,7 +51,7 @@ def objeto(y):
     return peca
 
 
-class MedicoesCientificas(MovingCameraScene):
+class MedicoesCientificas(Ritmo, MovingCameraScene):
     def construct(self):
         self.camera.background_color = FUNDO
         frame = self.camera.frame
@@ -81,15 +84,18 @@ class MedicoesCientificas(MovingCameraScene):
 
         # Zoom na ponta do objeto
         ponta = np.array([X0 + L_OBJ * ESC, y_reg, 0])
+        self.play(FadeOut(lab_r1))
         self.play(frame.animate.scale(0.38).move_to(ponta + DOWN * 0.15), run_time=1.6)
-        seta_ok = Arrow(ponta + LEFT * 1.2 + UP * 1.0, [X0 + ESC, y_reg + 0.05, 0], buff=0.05,
-                        color=GREEN_C, stroke_width=3, max_tip_length_to_length_ratio=0.15)
-        txt_ok = Text("passou do 1: certeza", font_size=12, color=GREEN_C).next_to(seta_ok.get_start(), UP, buff=0.05)
-        txt_est = Text("entre 1 e 2... uns 7 décimos?", font_size=12, color=COR_DUVIDOSO).move_to(ponta + UP * 0.6 + RIGHT * 1.1)
+        # seta por baixo da régua, apontando para o número 1 (não atravessa a peça)
+        seta_ok = Arrow([X0 + ESC + 0.45, y_reg - 1.1, 0], [X0 + ESC + 0.06, y_reg - 0.74, 0], buff=0.02,
+                        color=GREEN_C, stroke_width=3, max_tip_length_to_length_ratio=0.2)
+        txt_ok = Text("passou do 1: certeza", font_size=12, color=GREEN_C).next_to(seta_ok.get_start(), DOWN, buff=0.04).shift(RIGHT * 0.35)
+        txt_est = Text("entre 1 e 2...\nuns 7 décimos?", font_size=12, color=COR_DUVIDOSO, line_spacing=1.0).next_to(ponta + UP * 0.55, RIGHT, buff=0.15)
         self.play(GrowArrow(seta_ok), FadeIn(txt_ok))
         self.play(FadeIn(txt_est))
         self.wait(1.2)
         self.play(frame.animate.scale(1 / 0.38).move_to(ORIGIN), FadeOut(seta_ok), FadeOut(txt_ok), FadeOut(txt_est), run_time=1.4)
+        self.play(FadeIn(lab_r1))
 
         leitura1 = MathTex("d", "=", "1", "{,}", "7", r"\,\text{cm}", font_size=48)
         leitura1[2].set_color(COR_CERTO)
@@ -101,7 +107,7 @@ class MedicoesCientificas(MovingCameraScene):
         legenda = VGroup(
             Text("■ certo", font_size=20, color=COR_CERTO),
             Text("■ duvidoso (estimado), mas significativo!", font_size=20, color=COR_DUVIDOSO),
-        ).arrange(DOWN, aligned_edge=LEFT).to_corner(DL, buff=0.4)
+        ).arrange(DOWN, aligned_edge=LEFT).move_to([-3.4, -1.55, 0])
         self.play(GrowFromCenter(b1), Write(t1), FadeIn(legenda))
         self.wait(1.5)
 
@@ -111,13 +117,15 @@ class MedicoesCientificas(MovingCameraScene):
         self.play(FadeOut(VGroup(leitura1, b1, t1)), Transform(r1, r2), Transform(lab_r1, lab_r2))
         self.bring_to_front(peca)
 
-        self.play(frame.animate.scale(0.3).move_to(ponta + DOWN * 0.15), run_time=1.6)
-        txt_ok2 = Text("17 mm: certeza", font_size=10, color=GREEN_C).move_to(ponta + UP * 0.8 + LEFT * 0.5)
-        txt_est2 = Text("+ uns 3 décimos de mm (estimado)", font_size=10, color=COR_DUVIDOSO).move_to(ponta + UP * 0.6 + RIGHT * 0.5)
+        self.play(FadeOut(lab_r1))
+        self.play(frame.animate.scale(0.38).move_to(ponta + DOWN * 0.15), run_time=1.6)
+        txt_ok2 = Text("17 mm: certeza", font_size=12, color=GREEN_C).next_to(ponta + DOWN * 0.95, LEFT, buff=0.2)
+        txt_est2 = Text("+ uns 3 décimos\nde mm (estimado)", font_size=12, color=COR_DUVIDOSO, line_spacing=1.0).next_to(ponta + UP * 0.55, RIGHT, buff=0.15)
         self.play(FadeIn(txt_ok2))
         self.play(FadeIn(txt_est2))
         self.wait(1.2)
-        self.play(frame.animate.scale(1 / 0.3).move_to(ORIGIN), FadeOut(txt_ok2), FadeOut(txt_est2), run_time=1.4)
+        self.play(frame.animate.scale(1 / 0.38).move_to(ORIGIN), FadeOut(txt_ok2), FadeOut(txt_est2), run_time=1.4)
+        self.play(FadeIn(lab_r1))
 
         leitura2 = MathTex("d", "=", "1", "7", "{,}", "3", r"\,\text{mm}", font_size=48)
         leitura2[2].set_color(COR_CERTO)
@@ -129,7 +137,7 @@ class MedicoesCientificas(MovingCameraScene):
         self.play(Write(leitura2))
         self.play(GrowFromCenter(b2), Write(t2))
         conclusao = Text("Régua 2 é mais precisa: mais algarismos significativos",
-                         font_size=24, color=YELLOW).to_edge(DOWN, buff=0.35).shift(RIGHT * 1.6)
+                         font_size=26, color=YELLOW).to_edge(DOWN, buff=0.6)
         self.play(FadeIn(conclusao, shift=UP * 0.2))
         self.wait(2)
         self.play(FadeOut(VGroup(leitura2, b2, t2, conclusao, legenda, r1, lab_r1, peca, sec)))

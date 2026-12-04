@@ -6,6 +6,9 @@ Renderizar:
     manim -qh manim/matematica_instrumental/triangulos_retangulos.py TriangulosRetangulos
 """
 from manim import *
+import sys, pathlib
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from comum import Ritmo
 import numpy as np
 
 FUNDO = "#0f1724"
@@ -45,7 +48,7 @@ def grade(n, s, cor, opac=0.35):
     return g
 
 
-class TriangulosRetangulos(Scene):
+class TriangulosRetangulos(Ritmo, Scene):
     def construct(self):
         self.camera.background_color = FUNDO
 
@@ -140,14 +143,14 @@ class TriangulosRetangulos(Scene):
         self.play(Transform(lh, lh2))
 
         olho = Text("Olho no oposto!", font_size=26, color=AMARELO).move_to([2.6, -1.35, 0])
-        seta30 = Arrow(P3 + DOWN * 0.35 + RIGHT * 0.1, (H + P2) / 2 + UP * 0.15, buff=0.05, color=AMARELO, stroke_width=3)
+        seta30 = Arrow(P3 + DOWN * 1.45 + RIGHT * 0.3, (H + P2) / 2 + UP * 0.15, buff=0.05, color=AMARELO, stroke_width=3)
         self.play(FadeIn(olho), GrowArrow(seta30))
         reg = VGroup(
             M(r"\text{oposto ao } 30^\circ:\ a \ (\text{metade da hipotenusa})", font_size=28),
             M(r"\text{oposto ao } 60^\circ:\ a\sqrt{3}", font_size=28),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.15).next_to(olho, DOWN, buff=0.25)
         self.play(FadeIn(reg[0]))
-        seta60 = Arrow(P2 + LEFT * 0.4 + UP * 0.15, (H + P3) / 2 + RIGHT * 0.1, buff=0.05, color=AMARELO, stroke_width=3)
+        seta60 = Arrow(P2 + LEFT * 1.4 + UP * 0.3, (H + P3) / 2 + RIGHT * 0.12, buff=0.05, color=AMARELO, stroke_width=3)
         self.play(ReplacementTransform(seta30, seta60), FadeIn(reg[1]))
         self.wait(1)
         self.play(FadeOut(VGroup(pit2, olho, reg, seta60, txt_e, txt_h)))
@@ -186,6 +189,8 @@ class TriangulosRetangulos(Scene):
         n9 = M("9", color=VERDE, font_size=40).move_to(g9)
         n16 = M("16", color=AZUL, font_size=40).move_to(g16)
         n25 = M("25", color=LARANJA, font_size=40).move_to(g25)
+        for n_ in (n9, n16, n25):
+            n_.add_background_rectangle(color=FUNDO, opacity=0.8, buff=0.06)
         self.play(Write(n9), Write(n16), Write(n25))
         conta = M(r"3^2 + 4^2 = 5^2", r"\quad\Rightarrow\quad", r"9 + 16 = 25", font_size=40).move_to([3.4, 2.2, 0])
         self.play(Write(conta[0]))
@@ -242,14 +247,14 @@ class TriangulosRetangulos(Scene):
         self.play(FadeIn(bloco, shift=DOWN * 0.3))
         k = 0.024  # 1 N -> unidades
         Pv = Arrow(cm, cm + DOWN * 100 * k, buff=0, color=VERMELHO, stroke_width=6)
-        tP = M(r"P = 100\,\text{N}", color=VERMELHO, font_size=30).next_to(Pv.get_end(), LEFT, buff=0.15).shift(UP * 0.35)
+        tP = M(r"P = 100\,\text{N}", color=VERMELHO, font_size=30).next_to(Pv.get_end(), DOWN, buff=0.12)
         self.play(GrowArrow(Pv), Write(tP))
         Px = Arrow(cm, cm - dir_r * 60 * k, buff=0, color=AZUL, stroke_width=6)
         Py = Arrow(cm, cm - nor * 80 * k, buff=0, color=VERDE, stroke_width=6)
         tr1 = DashedLine(Px.get_end(), Pv.get_end(), color=GREY_B)
         tr2 = DashedLine(Py.get_end(), Pv.get_end(), color=GREY_B)
         tPx = M(r"P_x", color=AZUL, font_size=30).next_to(Px.get_end(), UL, buff=0.08)
-        tPy = M(r"P_y", color=VERDE, font_size=30).next_to(Py.get_end(), RIGHT, buff=0.12)
+        tPy = M(r"P_y", color=VERDE, font_size=30).next_to(Py.get_end(), UR, buff=0.08)
         self.play(GrowArrow(Px), GrowArrow(Py), Create(tr1), Create(tr2), Write(tPx), Write(tPy))
         tri_f = Polygon(cm, Py.get_end(), Pv.get_end(), fill_color=LARANJA, fill_opacity=0.25, stroke_width=0)
         tth = M(r"\theta", color=AMARELO, font_size=28).move_to(cm + DOWN * 1.05 + RIGHT * 0.22)
@@ -276,24 +281,24 @@ class TriangulosRetangulos(Scene):
             t = Polygon(*pts, color=cor, fill_color=cor, fill_opacity=0.2, stroke_width=3)
             return VGroup(t, *rotulos)
 
-        q = 1.9
-        b1 = np.array([-6.0, -1.0, 0])
+        q = 2.3
+        b1 = np.array([-6.3, -1.3, 0])
         t1 = mini([b1, b1 + RIGHT * q * 1.2, b1 + UP * q * 1.2], AZUL, [
-            rotulo_lado(b1, b1 + RIGHT * q * 1.2, "a", -1, fs=30), rotulo_lado(b1 + UP * q * 1.2, b1, "a", -1, fs=30),
-            rotulo_lado(b1 + RIGHT * q * 1.2, b1 + UP * q * 1.2, r"a\sqrt{2}", -1, buff=0.5, fs=30, cor=AZUL)])
-        b2 = np.array([-1.8, -1.0, 0])
+            rotulo_lado(b1, b1 + RIGHT * q * 1.2, "a", -1, fs=36), rotulo_lado(b1 + UP * q * 1.2, b1, "a", -1, fs=36),
+            rotulo_lado(b1 + RIGHT * q * 1.2, b1 + UP * q * 1.2, r"a\sqrt{2}", -1, buff=0.5, fs=36, cor=AZUL)])
+        b2 = np.array([-2.1, -1.3, 0])
         t2 = mini([b2, b2 + RIGHT * q * np.sqrt(3) * 0.9, b2 + UP * q * 0.9], VERDE, [
-            rotulo_lado(b2, b2 + RIGHT * q * np.sqrt(3) * 0.9, r"a\sqrt{3}", -1, fs=30), rotulo_lado(b2 + UP * q * 0.9, b2, "a", -1, fs=30),
-            rotulo_lado(b2 + RIGHT * q * np.sqrt(3) * 0.9, b2 + UP * q * 0.9, "2a", -1, buff=0.4, fs=30, cor=VERDE),
-            M(r"30^\circ", font_size=24, color=AMARELO).move_to(b2 + RIGHT * (q * np.sqrt(3) * 0.9 - 0.85) + UP * 0.2)])
-        b3 = np.array([2.6, -1.0, 0])
-        t3 = mini([b3, b3 + RIGHT * 4 * 0.6, b3 + UP * 3 * 0.6], LARANJA, [
-            rotulo_lado(b3, b3 + RIGHT * 2.4, "4x", -1, fs=30), rotulo_lado(b3 + UP * 1.8, b3, "3x", -1, fs=30),
-            rotulo_lado(b3 + RIGHT * 2.4, b3 + UP * 1.8, "5x", -1, buff=0.45, fs=30, cor=LARANJA)])
+            rotulo_lado(b2, b2 + RIGHT * q * np.sqrt(3) * 0.9, r"a\sqrt{3}", -1, fs=36), rotulo_lado(b2 + UP * q * 0.9, b2, "a", -1, fs=36),
+            rotulo_lado(b2 + RIGHT * q * np.sqrt(3) * 0.9, b2 + UP * q * 0.9, "2a", -1, buff=0.4, fs=36, cor=VERDE),
+            M(r"30^\circ", font_size=28, color=AMARELO).move_to(b2 + RIGHT * (q * np.sqrt(3) * 0.9 - 0.85) + UP * 0.2)])
+        b3 = np.array([2.9, -1.3, 0])
+        t3 = mini([b3, b3 + RIGHT * 4 * 0.75, b3 + UP * 3 * 0.75], LARANJA, [
+            rotulo_lado(b3, b3 + RIGHT * 3.0, "4x", -1, fs=36), rotulo_lado(b3 + UP * 2.25, b3, "3x", -1, fs=36),
+            rotulo_lado(b3 + RIGHT * 3.0, b3 + UP * 2.25, "5x", -1, buff=0.5, fs=36, cor=LARANJA)])
         legendas = VGroup(
-            Text("Isósceles 45°", font_size=24, color=AZUL).next_to(t1, DOWN, buff=0.5),
-            Text("30° – 60°", font_size=24, color=VERDE).next_to(t2, DOWN, buff=0.5),
-            Text("3 / 4 / 5", font_size=24, color=LARANJA).next_to(t3, DOWN, buff=0.5),
+            Text("Isósceles 45°", font_size=28, color=AZUL).next_to(t1, DOWN, buff=0.5),
+            Text("30° – 60°", font_size=28, color=VERDE).next_to(t2, DOWN, buff=0.5),
+            Text("3 / 4 / 5", font_size=28, color=LARANJA).next_to(t3, DOWN, buff=0.5),
         )
         self.play(LaggedStart(FadeIn(t1), FadeIn(t2), FadeIn(t3), lag_ratio=0.4), run_time=2)
         self.play(FadeIn(legendas))

@@ -203,5 +203,29 @@
   embaralha(); mostra(); conv();
 }
 </script>
+<style>
+  .vel{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px;color:#93a3bb}
+  .vel button{background:#22314a;color:#e6edf7;border:1px solid #26344c;border-radius:8px;padding:4px 10px;font-size:14px;cursor:pointer;min-height:34px}
+  .vel button.on{background:#ffd166;color:#1a1a1a;border-color:#ffd166;font-weight:600}
+</style>
+<script>
+{
+  // Controle de velocidade e tela cheia para cada vídeo da página
+  document.querySelectorAll('video').forEach(v => {
+    const barra = document.createElement('div');
+    barra.className = 'vel';
+    barra.innerHTML = '<span>Velocidade:</span>' + [0.5, 0.75, 1, 1.25].map(r =>
+      `<button data-r="${r}" class="${r === 1 ? 'on' : ''}">${String(r).replace('.', ',')}×</button>`).join('') +
+      '<button data-fs="1" style="margin-left:auto">⛶ Tela cheia</button>';
+    v.insertAdjacentElement('afterend', barra);
+    barra.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.fs) { try { (v.requestFullscreen || v.webkitRequestFullscreen).call(v); } catch (err) {} return; }
+      v.playbackRate = +b.dataset.r;
+      barra.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b));
+    });
+  });
+}
+</script>
 </body>
 </html>
